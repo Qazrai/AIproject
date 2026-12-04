@@ -493,3 +493,294 @@ Explain:
 - Any remaining issues that need my attention.
 
 Do not claim something works unless you have actually tested it.)
+
+(Prompt: 10
+I am currently developing and running my website locally, but I am experiencing CORS errors when trying to upload images or save information to Firebase.
+
+I want you to investigate and fix the issue so that my locally hosted website can communicate with my existing Firebase project.
+
+**VERY IMPORTANT: Do not redesign my website, rewrite my existing Firebase implementation, or modify unrelated functionality. I only want the necessary changes to fix local Firebase connectivity.**
+
+### STEP 1 — Investigate the problem
+
+Inspect my existing project and identify:
+- My Firebase configuration.
+- Which Firebase services I am using.
+- How Firebase Authentication is initialized.
+- How Firestore saves documents.
+- How Firebase Storage uploads images.
+- My current local development server and its port.
+
+Inspect the errors in my browser console and identify whether they originate from:
+- Firebase Authentication.
+- Firebase Firestore.
+- Firebase Storage.
+- Incorrect Firebase configuration.
+- CORS restrictions.
+- Incorrect HTTP requests or headers.
+
+Do not assume every Firebase error is caused by CORS.
+
+### STEP 2 — Support local development
+
+I want to continue running my website locally while saving information to my existing Firebase project.
+
+Support local development origins such as:
+- http://localhost:5500
+- http://127.0.0.1:5500
+- http://localhost:3000
+
+Determine which origin my development server actually uses.
+
+For Firebase Authentication:
+- Check whether my local development domain is authorized.
+- Explain how to add the appropriate domain through Firebase Console.
+- Do not replace my existing authentication configuration.
+
+For Firebase Storage:
+- Investigate whether my Storage bucket requires a CORS configuration.
+- If necessary, generate an appropriate CORS configuration that allows my local development origin.
+- Allow only the necessary HTTP methods and request headers.
+- Explain how to apply the configuration to my existing Firebase Storage bucket.
+
+For Firestore:
+- Verify that my existing Firestore requests are configured correctly.
+- Do not introduce unnecessary CORS configurations.
+
+### STEP 3 — Keep Firebase connected to my existing project
+
+I want all information to continue being saved to my existing Firebase project.
+
+Make sure:
+- User registration continues working.
+- User login continues working.
+- User information continues saving to Firestore.
+- Posts continue saving to Firestore.
+- Images continue uploading to Firebase Storage.
+- Existing image download URLs continue working.
+- My existing collections and documents remain untouched.
+
+Do not create a second Firebase project or replace my existing database.
+
+### STEP 4 — Alternative local development solution
+
+If my current local hosting method is causing problems, investigate whether switching to another local development server would help.
+
+Consider:
+- Visual Studio Code Live Server.
+- Vite development server.
+- A simple local HTTP server.
+
+Recommend the simplest option that works with my existing project.
+
+If changing the development server is necessary, explain exactly how to configure and run it.
+
+Do not upload my project publicly just to solve a local development issue.
+
+### STEP 5 — Security
+
+- Do not disable Firebase security rules.
+- Do not allow unrestricted origins using wildcard CORS settings.
+- Do not expose private credentials or service account keys.
+- Do not use an insecure proxy to circumvent Firebase security.
+- Keep my existing Firebase Authentication and Firestore permissions intact.
+
+### STEP 6 — Final testing
+
+After making the necessary changes, verify:
+1. My website loads locally.
+2. Firebase Authentication works.
+3. Firestore can create and retrieve documents.
+4. Firebase Storage can upload images.
+5. Uploaded images can be displayed on my website.
+6. No unnecessary CORS errors remain.
+
+### FINAL INSTRUCTIONS
+
+Before modifying anything, explain what is causing my current issue.
+
+Make the smallest possible changes.
+
+If a configuration change must be performed manually in Firebase Console or through Google Cloud tools, provide step-by-step instructions instead of pretending you have completed it.
+
+Do not claim the problem is fixed unless you have actually verified it.
+
+My goal is to develop locally while continuing to use my existing online Firebase database and Storage bucket.)
+
+10. Debugging
+
+(Prompt: 11
+I want you to perform a complete review of my existing web project, specifically focusing on my Firebase integration.
+
+**IMPORTANT: This is an inspection and review task ONLY. Do not modify, rewrite, delete, or generate any of my existing project files.**
+
+My goal is to identify everything I need to configure, enable, or adjust inside Firebase Console to make my website function correctly.
+
+### STEP 1 — Inspect my entire project
+
+Review all relevant files, including:
+- HTML files.
+- CSS files.
+- JavaScript files.
+- Firebase configuration files.
+- Authentication modules.
+- Firestore modules.
+- Firebase Storage modules.
+- Any shared utility or initialization files.
+
+Understand how all my files connect to one another.
+
+Identify:
+- Which Firebase project my code references.
+- Which Firebase SDK version I use.
+- Which Firebase services my website uses.
+- How authentication is implemented.
+- How user documents are created.
+- How posts are saved and retrieved.
+- How images are uploaded and retrieved.
+
+### STEP 2 — Firebase Authentication review
+
+Inspect my authentication implementation.
+
+Determine what I need to configure in Firebase Console, including:
+
+- Whether Email/Password authentication needs to be enabled.
+- Whether my local development domain needs to be added under Authorized Domains.
+- Whether password reset functionality is configured correctly.
+- Whether authentication persistence is implemented correctly.
+- Whether any additional authentication settings are required.
+
+Explain exactly where to find each setting.
+
+### STEP 3 — Firestore Database review
+
+Inspect my Firestore implementation.
+
+Determine:
+
+- Whether I need to create a Firestore database.
+- Which database region I should select based on my project requirements.
+- Which collections and documents my code expects.
+- Whether my users collection is configured correctly.
+- Whether user posts are stored in the correct subcollections.
+- Whether my Firestore queries require indexes.
+- Whether my Firestore Security Rules allow the operations my code performs.
+
+Provide the exact Firestore Security Rules I should consider using, based on my actual code.
+
+Do not recommend unrestricted database access.
+
+### STEP 4 — Firebase Storage review
+
+Inspect my image upload and retrieval implementation.
+
+Determine:
+
+- Whether Firebase Storage needs to be enabled.
+- Whether my Storage bucket is configured correctly.
+- Whether my upload paths match my existing code.
+- Whether Storage Security Rules allow authenticated users to upload images.
+- Whether users are restricted to uploading files under their own UID.
+- Whether image file types and file sizes are properly restricted.
+- Whether any additional CORS configuration is necessary.
+
+If CORS configuration is required, explain exactly how to configure it and which local development origins should be allowed.
+
+### STEP 5 — Local development configuration
+
+I am currently running my website locally.
+
+Check whether my current development setup requires additional configuration.
+
+Explain:
+- Which localhost domain needs to be authorized.
+- Whether my current port matters.
+- Whether I need to use HTTPS or whether localhost HTTP is supported.
+- Whether my local development environment is compatible with Firebase Authentication, Firestore, and Storage.
+
+Do not recommend changing my website's domain unless it is genuinely necessary.
+
+### STEP 6 — Identify missing configurations
+
+Create a detailed checklist of everything I need to configure manually.
+
+Organize the checklist into:
+
+1. Firebase Authentication
+2. Firestore Database
+3. Firestore Security Rules
+4. Firestore Indexes
+5. Firebase Storage
+6. Storage Security Rules
+7. CORS Configuration
+8. Local Development Settings
+
+For each item, explain:
+
+- What needs to be configured.
+- Why it is necessary.
+- Where to find it in Firebase Console.
+- The exact setting or configuration I should use.
+- Whether it is required or optional.
+
+### STEP 7 — Security audit
+
+Review my project for:
+- Exposed private credentials.
+- Incorrect Firebase configuration.
+- Missing authentication checks.
+- Insecure Firestore rules.
+- Insecure Storage rules.
+- Users attempting to modify another user's information.
+- Users attempting to create posts under another user's UID.
+- Unrestricted file uploads.
+- Missing validation.
+
+Clearly distinguish between Firebase configuration issues and problems in my JavaScript implementation.
+
+### STEP 8 — Final report
+
+Present your findings in a structured report.
+
+Include:
+
+**A. Overall Firebase integration status**
+
+Tell me which Firebase services are correctly integrated and which require attention.
+
+**B. Firebase Console checklist**
+
+Give me an ordered list of everything I need to configure manually.
+
+**C. Security Rules**
+
+Provide the recommended Firestore and Storage Security Rules based on my actual implementation.
+
+**D. Missing features or configurations**
+
+Tell me what is missing or incorrectly configured.
+
+**E. Testing instructions**
+
+Give me a step-by-step process to verify that registration, login, Firestore document creation, post uploading, and image retrieval all work.
+
+**F. Code problems**
+
+If you find issues in my JavaScript implementation, show me the exact file and function where the problem exists, and explain how it should be corrected.
+
+### FINAL INSTRUCTIONS
+
+DO NOT MODIFY ANY FILES.
+
+DO NOT AUTOMATICALLY CHANGE MY FIREBASE CONFIGURATION.
+
+DO NOT ASSUME THAT A FIREBASE SERVICE IS ENABLED JUST BECAUSE MY CODE REFERENCES IT.
+
+Base your findings on my actual project files.
+
+If you cannot verify something from my code, clearly tell me what I need to check manually.
+
+I want a comprehensive Firebase Console setup guide tailored to my existing project, not a generic Firebase tutorial.)
+
+11. More Debugging

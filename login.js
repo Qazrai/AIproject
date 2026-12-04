@@ -233,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     createdAt: serverTimestamp(),
                     username: user.displayName?.trim().slice(0, 80) || user.email?.split("@")[0] || "Community Member",
                     profilePicture: user.photoURL || "https://i.pravatar.cc/96?img=12"
-                });
+                }, { merge: true });
                 window.location.assign("index.html");
             } catch (error) {
                 redirectAfterFirestoreWarning(

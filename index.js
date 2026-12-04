@@ -1,6 +1,6 @@
 import { auth, db, storage } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { collection, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { collection, collectionGroup, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { getDownloadURL, ref, uploadBytesResumable } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
 const profileTrigger = document.querySelector("#profile-trigger");
@@ -145,7 +145,7 @@ function listenForPosts() {
     feedError.hidden = true;
     postFeed.hidden = true;
 
-    const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(50));
+    const postsQuery = query(collectionGroup(db, "posts"), orderBy("createdAt", "desc"), limit(50));
     unsubscribePosts = onSnapshot(postsQuery, (snapshot) => {
         const fragment = document.createDocumentFragment();
         const visiblePostIds = new Set();
@@ -496,7 +496,7 @@ postForm.addEventListener("submit", async (event) => {
             uploadButtonLabel.textContent = "Saving post...";
         }
 
-        postDocumentForRetry ||= doc(collection(db, "posts"));
+        postDocumentForRetry ||= doc(collection(db, "users", currentUser.uid, "posts"));
         await setDoc(postDocumentForRetry, {
             postId: postDocumentForRetry.id,
             userId: currentUser.uid,
