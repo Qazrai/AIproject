@@ -165,15 +165,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 const user = credential.user;
                 const userRef = doc(db, "users", user.uid);
                 const existingUser = await getDoc(userRef);
+                const savedProfile = existingUser.exists() ? existingUser.data() : {};
                 const profile = {
                     uid: user.uid,
                     email: user.email,
-                    lastLogin: serverTimestamp()
+                    lastLogin: serverTimestamp(),
+                    // Backfill older accounts with profile defaults on login.
+                    username: typeof savedProfile.username === "string" && savedProfile.username.trim()
+                        ? savedProfile.username.trim().slice(0, 80)
+                        : user.displayName?.trim().slice(0, 80) || user.email?.split("@")[0] || "Community Member",
+                    profilePicture: typeof savedProfile.profilePicture === "string" && savedProfile.profilePicture.trim()
+                        ? savedProfile.profilePicture
+                        : user.photoURL || "https://i.pravatar.cc/96?img=12"
                 };
 
                 // A deterministic UID document ID prevents duplicate profiles.
                 // Older Auth accounts without a profile get createdAt on first login.
-                if (!existingUser.exists()) profile.createdAt = serverTimestamp();
+                if (!existingUser.exists() || !savedProfile.createdAt) profile.createdAt = serverTimestamp();
                 await setDoc(userRef, profile, { merge: true });
                 window.location.assign("index.html");
             } catch (error) {
@@ -222,7 +230,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 await setDoc(doc(db, "users", user.uid), {
                     uid: user.uid,
                     email: user.email,
-                    createdAt: serverTimestamp()
+                    createdAt: serverTimestamp(),
+                    username: user.displayName?.trim().slice(0, 80) || user.email?.split("@")[0] || "Community Member",
+                    profilePicture: user.photoURL || "https://i.pravatar.cc/96?img=12"
                 });
                 window.location.assign("index.html");
             } catch (error) {

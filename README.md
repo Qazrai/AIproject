@@ -421,4 +421,75 @@ When the user clicks Upload Post:
 7. Add image uploading using Firebase Storage
 
 (Prompt: 8
-)
+Now I want you to review and finalize my main page and its Firebase integration.
+
+
+
+Inspect all relevant HTML, CSS, JavaScript, Firebase Authentication, Firestore, and Firebase Storage code.
+
+### 1. Firebase security
+
+Review my Firestore Security Rules and Firebase Storage Security Rules.
+
+
+
+Requirements:
+
+- Only authenticated users can create posts.
+- Users can only upload images under their own Firebase UID folder.
+- Users cannot create posts claiming to be another user.
+- Users cannot modify another user's profile information.
+- Users cannot modify or delete another user's posts.
+- Validate image file types and sizes.
+- Ensure users cannot upload unauthorized files.
+
+Create or suggest appropriate Firebase Security Rules.
+
+### 2. Authentication
+
+Verify:
+
+- Unauthenticated users cannot access index.html functionality.
+- Authenticated users can access the main page.
+- The user's username and profile picture load correctly.
+- Logout works correctly.
+
+### 3. Post functionality
+
+Verify:
+
+- Images upload successfully.
+- Captions are saved correctly.
+- Post information is saved in Firestore.
+- Posts appear in the feed.
+- New posts appear automatically.
+- Newest posts appear first.
+- Invalid images are rejected.
+
+### 4. Performance
+
+- Avoid unnecessary Firestore requests.
+- Properly unsubscribe from real-time listeners when they are no longer needed.
+- Avoid duplicate event listeners.
+- Use image loading optimization where appropriate.
+- Handle missing or unavailable images gracefully.
+
+### 5. Code organization
+
+- Keep HTML, CSS, and JavaScript separated.
+- Remove unnecessary duplicate code.
+- Keep functions organized and readable.
+- Do not rewrite working functionality unnecessarily.
+
+### 6. Final explanation
+
+Explain:
+
+- Which files were created or modified.
+- How image uploading works.
+- How Firestore saves and retrieves posts.
+- How Firebase Storage stores images.
+- Which Firebase Security Rules I need to publish.
+- Any remaining issues that need my attention.
+
+Do not claim something works unless you have actually tested it.)

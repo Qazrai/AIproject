@@ -25,6 +25,26 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+.session-loading {
+    display: none;
+}
+
+.auth-pending .topbar,
+.auth-pending .content-shell {
+    visibility: hidden;
+}
+
+.auth-pending .session-loading {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    background: var(--page);
+    font-size: 14px;
+}
+
 button,
 textarea {
     font: inherit;
@@ -649,6 +669,21 @@ textarea:focus-visible,
     aspect-ratio: 1.55 / 1;
     object-fit: cover;
     background: #e8eaf0;
+}
+
+.post-image-fallback {
+    display: grid;
+    min-height: 230px;
+    margin: 0;
+    aspect-ratio: 1.55 / 1;
+    place-items: center;
+    color: #7a8496;
+    background: #f1f3f7;
+    font-size: 13px;
+}
+
+.post-image-fallback[hidden] {
+    display: none;
 }
 
 .post-caption {
