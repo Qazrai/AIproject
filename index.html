@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Share a moment and see what your community is up to.">
+    <title>Home | Your Website</title>
+    <link rel="stylesheet" href="index.css">
+    <script type="module" src="index.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <nav class="topbar-inner" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="Your Website home">
+                <span class="brand-mark" aria-hidden="true">Y</span>
+                <span class="brand-name">Your Website</span>
+            </a>
+
+            <div class="profile-menu-wrap">
+                <button class="profile-trigger" id="profile-trigger" type="button" aria-expanded="false" aria-controls="profile-menu">
+                    <img class="avatar avatar-nav" id="profile-picture" src="https://i.pravatar.cc/96?img=12" alt="">
+                    <span class="profile-name" id="profile-username">Alex Morgan</span>
+                    <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+                </button>
+                <div class="profile-menu" id="profile-menu" role="menu" hidden>
+                    <button id="profile-action" type="button" role="menuitem">My Profile</button>
+                    <button id="settings-action" type="button" role="menuitem">Settings <span>Coming soon</span></button>
+                    <div class="menu-divider" aria-hidden="true"></div>
+                    <button class="logout-action" id="sign-out" type="button" role="menuitem" disabled>Log Out</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="content-shell">
+        <section class="composer card" aria-labelledby="composer-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">YOUR COMMUNITY</p>
+                    <h1 id="composer-title">Share a moment</h1>
+                </div>
+                <span class="heading-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H9l1.5 2h7A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5Z"/><circle cx="12" cy="13" r="3"/></svg>
+                </span>
+            </div>
+
+            <form class="post-form" id="post-form" novalidate>
+                <div class="image-picker">
+                    <label class="upload-dropzone" id="upload-dropzone" for="post-image">
+                        <span class="upload-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+                        </span>
+                        <span class="upload-title">Choose an image to share</span>
+                        <span class="upload-hint">JPG, PNG or WEBP · Up to 5 MB</span>
+                        <input id="post-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                    </label>
+                    <div class="image-preview-panel" id="image-preview-panel" hidden>
+                        <img id="image-preview" alt="Preview of the selected image">
+                        <div class="preview-meta">
+                            <span id="selected-file-name"></span>
+                            <button id="remove-image" class="remove-image" type="button">Remove image</button>
+                        </div>
+                    </div>
+                </div>
+
+                <label class="caption-label" for="post-caption">Caption <span>Optional</span></label>
+                <textarea id="post-caption" name="caption" rows="3" maxlength="500" placeholder="What's on your mind?"></textarea>
+                <p class="caption-count" id="caption-count">500 characters remaining</p>
+
+                <div class="composer-footer">
+                    <p class="form-feedback" id="post-feedback" role="status" aria-live="polite"></p>
+                    <button class="primary-button" type="submit">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+                        <span id="upload-button-label">Upload Post</span>
+                    </button>
+                </div>
+                <div class="upload-progress" id="upload-progress" hidden>
+                    <div class="progress-label"><span id="upload-progress-text">Uploading image...</span><span id="upload-progress-percent">0%</span></div>
+                    <progress id="upload-progress-bar" max="100" value="0" aria-label="Image upload progress"></progress>
+                </div>
+            </form>
+        </section>
+
+        <section class="feed-section" aria-labelledby="feed-title">
+            <div class="feed-heading">
+                <div>
+                    <p class="eyebrow">THE LATEST</p>
+                    <h2 id="feed-title">Community feed</h2>
+                </div>
+                <span class="feed-count" id="feed-count">Loading</span>
+            </div>
+
+            <p class="feed-state feed-loading card" id="feed-loading" role="status">Loading posts...</p>
+            <p class="feed-state card" id="feed-empty" hidden>No posts yet. Share a moment to start the feed.</p>
+            <p class="feed-state feed-error card" id="feed-error" role="alert" hidden>Posts could not be loaded. Please try again later.</p>
+            <div class="post-feed" id="post-feed" hidden></div>
+        </section>
+    </main>
+
+    <template id="post-template">
+        <article class="post-card card">
+            <header class="post-header">
+                <img class="avatar" src="https://i.pravatar.cc/96?img=12" alt="">
+                <div class="post-author">
+                    <h3>Alex Morgan</h3>
+                    <time></time>
+                </div>
+                <button class="post-more" type="button" aria-label="More post options">...</button>
+            </header>
+            <img class="post-image" alt="User uploaded post">
+            <div class="post-caption"><p><strong>Alex Morgan</strong> <span class="caption-text"></span></p></div>
+        </article>
+    </template>
+    <div class="site-notice" id="site-notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
