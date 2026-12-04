@@ -1,43 +1,15 @@
 "use strict";
 
-// Firebase web app configuration already present in this project's HTML.
-// Client configuration identifies the Firebase project; never put service
-// account keys or other private credentials in browser code.
-const firebaseConfig = {
-    apiKey: "AIzaSyBSzeldSs9fATc2_cTkzsAwgm2S-x5IRTE",
-    authDomain: "dgmdaiproject.firebaseapp.com",
-    projectId: "dgmdaiproject",
-    storageBucket: "dgmdaiproject.firebasestorage.app",
-    messagingSenderId: "725165401334",
-    appId: "1:725165401334:web:472da640ce74672882f8d7",
-    measurementId: "G-E0JS33PR70"
-};
-
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+import { auth, db } from "./firebase.js";
 import {
     browserLocalPersistence,
     browserSessionPersistence,
     createUserWithEmailAndPassword,
-    getAuth,
     sendPasswordResetEmail,
     setPersistence,
     signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-const firebaseConfigured = Object.values(firebaseConfig).every((value) =>
-    value && !value.startsWith("YOUR_")
-);
-
-let auth = null;
-if (firebaseConfigured) {
-    const app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    // Preserve the Firebase Analytics initialization already used by the page.
-    isSupported().then((supported) => {
-        if (supported) getAnalytics(app);
-    }).catch(() => {});
-}
+import { doc, getDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 document.addEventListener("DOMContentLoaded", () => {
     const loginView = document.querySelector("#login-view");
@@ -141,7 +113,16 @@ document.addEventListener("DOMContentLoaded", () => {
             "auth/unauthorized-domain": "This website domain is not authorized in the Firebase project settings."
         };
 
-        return messages[error.code] || `Unable to ${action}. Please check your Firebase setup and try again.`;
+        const firestoreMessages = {
+            "permission-denied": "Firebase Authentication succeeded, but Firestore denied saving this user's record. Check the Firestore rules.",
+            "unavailable": "Firebase Authentication succeeded, but Firestore is temporarily unavailable. The page will continue without updating the user record.",
+            "failed-precondition": "Firebase Authentication succeeded, but Firestore could not save the user record. Check that Firestore is enabled for this project.",
+            "unauthenticated": "Firebase Authentication succeeded, but Firestore did not recognize the active session while saving the user record."
+        };
+
+        return firestoreMessages[error.code]
+            || messages[error.code]
+            || `Unable to ${action}. Please check your Firebase setup and try again.`;
     }
 
     function setProcessing(processing, button, idleLabel, busyLabel) {
@@ -154,36 +135,53 @@ document.addEventListener("DOMContentLoaded", () => {
         button.textContent = processing ? busyLabel : idleLabel;
     }
 
-    async function ensureFirebaseReady() {
-        if (auth) return true;
-        showMessage("Firebase is not configured yet. Add your Firebase web app values in login.js first.");
-        return false;
+    function redirectAfterFirestoreWarning(text) {
+        showMessage(`${text} Redirecting to your account page shortly.`, "error");
+        window.setTimeout(() => window.location.assign("index.html"), 2800);
     }
 
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (isProcessing) return;
         clearMessage();
-        if (!validateEmailAndPassword(loginForm) || !(await ensureFirebaseReady())) return;
+        if (!validateEmailAndPassword(loginForm)) return;
 
         const submitButton = loginForm.querySelector("[type=submit]");
         const idleLabel = submitButton.textContent;
-        setProcessing(true, submitButton, idleLabel, "Logging in…");
+        setProcessing(true, submitButton, idleLabel, "Logging in...");
 
         try {
             const persistence = loginForm.elements.remember.checked
                 ? browserLocalPersistence
                 : browserSessionPersistence;
             await setPersistence(auth, persistence);
-            await signInWithEmailAndPassword(
+            const credential = await signInWithEmailAndPassword(
                 auth,
                 loginForm.elements.email.value.trim(),
                 loginForm.elements.password.value
             );
-            window.location.assign("index.html");
+
+            try {
+                const user = credential.user;
+                const userRef = doc(db, "users", user.uid);
+                const existingUser = await getDoc(userRef);
+                const profile = {
+                    uid: user.uid,
+                    email: user.email,
+                    lastLogin: serverTimestamp()
+                };
+
+                // A deterministic UID document ID prevents duplicate profiles.
+                // Older Auth accounts without a profile get createdAt on first login.
+                if (!existingUser.exists()) profile.createdAt = serverTimestamp();
+                await setDoc(userRef, profile, { merge: true });
+                window.location.assign("index.html");
+            } catch (error) {
+                redirectAfterFirestoreWarning(firebaseErrorMessage(error, "save login information"));
+            }
         } catch (error) {
             showMessage(firebaseErrorMessage(error, "log in"));
-            setProcessing(false, submitButton, idleLabel, "Logging in…");
+            setProcessing(false, submitButton, idleLabel, "Logging in...");
         }
     });
 
@@ -205,22 +203,36 @@ document.addEventListener("DOMContentLoaded", () => {
             confirmPassword.focus();
             return;
         }
-        if (!(await ensureFirebaseReady())) return;
-
         const submitButton = signupForm.querySelector("[type=submit]");
         const idleLabel = submitButton.textContent;
-        setProcessing(true, submitButton, idleLabel, "Creating account…");
+        setProcessing(true, submitButton, idleLabel, "Creating account...");
 
         try {
-            await createUserWithEmailAndPassword(
+            // New accounts default to local persistence so they remain signed in
+            // when moving from login.html to index.html.
+            await setPersistence(auth, browserLocalPersistence);
+            const credential = await createUserWithEmailAndPassword(
                 auth,
                 signupForm.elements.email.value.trim(),
                 password.value
             );
-            window.location.assign("index.html");
+
+            try {
+                const user = credential.user;
+                await setDoc(doc(db, "users", user.uid), {
+                    uid: user.uid,
+                    email: user.email,
+                    createdAt: serverTimestamp()
+                });
+                window.location.assign("index.html");
+            } catch (error) {
+                redirectAfterFirestoreWarning(
+                    `Your account was created, but its Firestore profile could not be saved. ${firebaseErrorMessage(error, "save the user profile")}`
+                );
+            }
         } catch (error) {
             showMessage(firebaseErrorMessage(error, "create your account"));
-            setProcessing(false, submitButton, idleLabel, "Creating account…");
+            setProcessing(false, submitButton, idleLabel, "Creating account...");
         }
     });
 
@@ -240,15 +252,13 @@ document.addEventListener("DOMContentLoaded", () => {
             email.focus();
             return;
         }
-        if (!(await ensureFirebaseReady())) return;
-
         isProcessing = true;
         document.querySelectorAll(".login-button").forEach((button) => {
             button.disabled = true;
             button.setAttribute("aria-busy", "true");
         });
         forgotPassword.setAttribute("aria-disabled", "true");
-        forgotPassword.textContent = "Sending…";
+        forgotPassword.textContent = "Sending...";
 
         try {
             await sendPasswordResetEmail(auth, email.value.trim());
