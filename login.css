@@ -244,6 +244,17 @@ a {
     box-shadow: 0 5px 12px rgba(79, 70, 229, 0.2);
 }
 
+.login-button:disabled {
+    box-shadow: none;
+    opacity: 0.72;
+    cursor: wait;
+}
+
+#forgot-password[aria-disabled="true"] {
+    opacity: 0.65;
+    pointer-events: none;
+}
+
 .login-button:active {
     transform: translateY(1px);
 }

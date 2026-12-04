@@ -6,7 +6,7 @@
     <meta name="description" content="Log in to your account.">
     <title>Log In</title>
     <link rel="stylesheet" href="login.css">
-    <script src="login.js" defer></script>
+    <script type="module" src="login.js"></script>
 </head>
 <body>
     <main class="page-shell">
@@ -87,28 +87,5 @@
         </section>
     </main>
 
-    <script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyBSzeldSs9fATc2_cTkzsAwgm2S-x5IRTE",
-    authDomain: "dgmdaiproject.firebaseapp.com",
-    projectId: "dgmdaiproject",
-    storageBucket: "dgmdaiproject.firebasestorage.app",
-    messagingSenderId: "725165401334",
-    appId: "1:725165401334:web:472da640ce74672882f8d7",
-    measurementId: "G-E0JS33PR70"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-</script>
 </body>
 </html>
