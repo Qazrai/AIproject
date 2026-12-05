@@ -9,7 +9,7 @@ import {
     setPersistence,
     signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { doc, getDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { doc, getDoc, runTransaction, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 document.addEventListener("DOMContentLoaded", () => {
     const loginView = document.querySelector("#login-view");
@@ -140,6 +140,18 @@ document.addEventListener("DOMContentLoaded", () => {
         window.setTimeout(() => window.location.assign("index.html"), 2800);
     }
 
+    async function ensurePostsCollection(userId) {
+        const initialPostRef = doc(db, "users", userId, "posts", "__collection_init__");
+        await runTransaction(db, async (transaction) => {
+            const initialPost = await transaction.get(initialPostRef);
+            if (!initialPost.exists()) {
+                transaction.set(initialPostRef, {
+                    _collectionInitialized: true
+                });
+            }
+        });
+    }
+
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (isProcessing) return;
@@ -241,6 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     username: username.value.trim().slice(0, 80),
                     profilePicture: user.photoURL || "https://i.pravatar.cc/96?img=12"
                 }, { merge: true });
+                await ensurePostsCollection(user.uid);
                 window.location.assign("index.html");
             } catch (error) {
                 redirectAfterFirestoreWarning(

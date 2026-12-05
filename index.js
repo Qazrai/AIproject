@@ -1,6 +1,6 @@
 import { auth, db, storage } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { collection, collectionGroup, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { collection, collectionGroup, doc, getDoc, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { getDownloadURL, ref, uploadBytesResumable } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
 const profileTrigger = document.querySelector("#profile-trigger");
@@ -30,6 +30,13 @@ const uploadProgress = document.querySelector("#upload-progress");
 const uploadProgressText = document.querySelector("#upload-progress-text");
 const uploadProgressPercent = document.querySelector("#upload-progress-percent");
 const uploadProgressBar = document.querySelector("#upload-progress-bar");
+const aiImageInput = document.querySelector("#ai-image-input");
+const aiEditUpload = document.querySelector("#ai-edit-upload");
+const aiEditSelected = document.querySelector("#ai-edit-selected");
+const aiImagePreview = document.querySelector("#ai-image-preview");
+const aiImageFileName = document.querySelector("#ai-image-file-name");
+const aiImageReplaceButton = document.querySelector("#ai-image-replace");
+const aiImageRemoveButton = document.querySelector("#ai-image-remove");
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES_BY_EXTENSION = {
     jpg: "image/jpeg",
@@ -38,6 +45,7 @@ const IMAGE_TYPES_BY_EXTENSION = {
     webp: "image/webp"
 };
 let previewUrl = null;
+let aiPreviewUrl = null;
 let noticeTimer;
 let currentUsername = "Community Member";
 let currentProfilePicture = profilePicture.src;
@@ -50,6 +58,18 @@ let postSaveAttempted = false;
 let unsubscribePosts = null;
 let activeUserId = null;
 const renderedPosts = new Map();
+
+async function ensurePostsCollection(userId) {
+    const initialPostRef = doc(db, "users", userId, "posts", "__collection_init__");
+    await runTransaction(db, async (transaction) => {
+        const initialPost = await transaction.get(initialPostRef);
+        if (!initialPost.exists()) {
+            transaction.set(initialPostRef, {
+                _collectionInitialized: true
+            });
+        }
+    });
+}
 
 onAuthStateChanged(auth, (user) => {
     if (!user) {
@@ -115,6 +135,13 @@ async function loadUserProfile(user) {
             };
             if (!profile.createdAt) profileUpdate.createdAt = serverTimestamp();
             await setDoc(doc(db, "users", user.uid), profileUpdate, { merge: true });
+        }
+
+        try {
+            await ensurePostsCollection(user.uid);
+        } catch (error) {
+            console.error("Could not initialize the signed-in user's posts subcollection.", error);
+            showNotice("Your profile loaded, but the posts collection could not be initialized.");
         }
 
         if (auth.currentUser?.uid === user.uid) {
@@ -414,6 +441,40 @@ imageInput.addEventListener("change", async () => {
 });
 
 document.querySelector("#remove-image").addEventListener("click", clearImageSelection);
+
+function clearAiImageSelection() {
+    if (aiPreviewUrl) URL.revokeObjectURL(aiPreviewUrl);
+    aiPreviewUrl = null;
+    aiImageInput.value = "";
+    aiImagePreview.removeAttribute("src");
+    aiImageFileName.textContent = "";
+    aiEditSelected.hidden = true;
+    aiEditUpload.hidden = false;
+}
+
+aiImageInput.addEventListener("change", () => {
+    const file = aiImageInput.files[0];
+    if (!file) return;
+
+    if (file.type && !file.type.startsWith("image/")) {
+        clearAiImageSelection();
+        return;
+    }
+
+    if (aiPreviewUrl) URL.revokeObjectURL(aiPreviewUrl);
+    aiPreviewUrl = URL.createObjectURL(file);
+    aiImagePreview.src = aiPreviewUrl;
+    aiImageFileName.textContent = file.name;
+    aiEditUpload.hidden = true;
+    aiEditSelected.hidden = false;
+});
+
+aiImageReplaceButton.addEventListener("click", () => {
+    aiImageInput.value = "";
+    aiImageInput.click();
+});
+
+aiImageRemoveButton.addEventListener("click", clearAiImageSelection);
 
 captionInput.addEventListener("input", () => {
     const remaining = captionInput.maxLength - captionInput.value.length;
