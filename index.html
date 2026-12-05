@@ -8,7 +8,8 @@
     <link rel="stylesheet" href="index.css">
     <script type="module" src="index.js"></script>
 </head>
-<body>
+<body class="auth-pending">
+    <div class="session-loading" id="session-loading" role="status">Checking your session...</div>
     <header class="topbar">
         <nav class="topbar-inner" aria-label="Main navigation">
             <a class="brand" href="index.html" aria-label="Your Website home">
@@ -69,7 +70,7 @@
 
                 <div class="composer-footer">
                     <p class="form-feedback" id="post-feedback" role="status" aria-live="polite"></p>
-                    <button class="primary-button" type="submit">
+                    <button class="primary-button" type="submit" disabled>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
                         <span id="upload-button-label">Upload Post</span>
                     </button>
@@ -107,7 +108,8 @@
                 </div>
                 <button class="post-more" type="button" aria-label="More post options">...</button>
             </header>
-            <img class="post-image" alt="User uploaded post">
+            <img class="post-image" alt="User uploaded post" loading="lazy" decoding="async">
+            <p class="post-image-fallback" hidden>Image is unavailable.</p>
             <div class="post-caption"><p><strong>Alex Morgan</strong> <span class="caption-text"></span></p></div>
         </article>
     </template>

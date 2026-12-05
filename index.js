@@ -1,6 +1,6 @@
 import { auth, db, storage } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { collection, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { collection, collectionGroup, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { getDownloadURL, ref, uploadBytesResumable } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
 const profileTrigger = document.querySelector("#profile-trigger");
@@ -8,6 +8,7 @@ const profileMenu = document.querySelector("#profile-menu");
 const signOutButton = document.querySelector("#sign-out");
 const profileUsername = document.querySelector("#profile-username");
 const profilePicture = document.querySelector("#profile-picture");
+const sessionLoading = document.querySelector("#session-loading");
 const notice = document.querySelector("#site-notice");
 const postForm = document.querySelector("#post-form");
 const imageInput = document.querySelector("#post-image");
@@ -42,30 +43,53 @@ let currentUsername = "Community Member";
 let currentProfilePicture = profilePicture.src;
 let currentUser = null;
 let isUploading = false;
+let profileReady = false;
 let uploadedImageUrlForRetry = null;
 let postDocumentForRetry = null;
+let postSaveAttempted = false;
 let unsubscribePosts = null;
+let activeUserId = null;
+const renderedPosts = new Map();
 
-// Keep the existing Firebase Auth gate and sign-out behavior for this page.
-// Posts and profile placeholders below are only handled in the current browser.
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, (user) => {
     if (!user) {
+        currentUser = null;
+        profileReady = false;
+        uploadButton.disabled = true;
+        activeUserId = null;
         unsubscribePosts?.();
+        unsubscribePosts = null;
         window.location.replace("login.html");
         return;
     }
 
+    if (activeUserId === user.uid) return;
+    activeUserId = user.uid;
     currentUser = user;
+    profileReady = false;
+    uploadButton.disabled = true;
     signOutButton.disabled = false;
+    currentUsername = user.displayName?.trim().slice(0, 80) || user.email?.split("@")[0] || "Community Member";
+    currentProfilePicture = getSafeProfilePicture(user.photoURL);
+    profileUsername.textContent = currentUsername;
+    profilePicture.src = currentProfilePicture;
+    document.body.classList.remove("auth-pending");
+    sessionLoading.hidden = true;
+    listenForPosts();
 
+    loadUserProfile(user);
+});
+
+async function loadUserProfile(user) {
     try {
         const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+        if (auth.currentUser?.uid !== user.uid) return;
+
         const profile = profileSnapshot.exists() ? profileSnapshot.data() : {};
         currentUsername = typeof profile.username === "string" && profile.username.trim()
-            ? profile.username.trim()
-            : user.displayName?.trim() || user.email?.split("@")[0] || "Community Member";
+            ? profile.username.trim().slice(0, 80)
+            : user.displayName?.trim().slice(0, 80) || user.email?.split("@")[0] || "Community Member";
         currentProfilePicture = getSafeProfilePicture(profile.profilePicture || user.photoURL);
-
         profileUsername.textContent = currentUsername;
         profilePicture.src = currentProfilePicture;
         profilePicture.alt = `Profile picture for ${currentUsername}`;
@@ -73,14 +97,46 @@ onAuthStateChanged(auth, async (user) => {
             profilePicture.onerror = null;
             profilePicture.src = "https://i.pravatar.cc/96?img=12";
         };
+
+        // Backfill old or incomplete user records once so post rules can verify
+        // author fields against this user's own canonical profile document.
+        const hasProfilePicture = typeof profile.profilePicture === "string" && profile.profilePicture.trim();
+        if (!profileSnapshot.exists()
+            || currentUsername !== (typeof profile.username === "string" ? profile.username.trim() : "")
+            || !hasProfilePicture
+            || currentProfilePicture !== profile.profilePicture.trim()
+            || !profile.createdAt) {
+            const profileUpdate = {
+                uid: user.uid,
+                email: user.email,
+                username: currentUsername,
+                profilePicture: currentProfilePicture,
+                lastLogin: serverTimestamp()
+            };
+            if (!profile.createdAt) profileUpdate.createdAt = serverTimestamp();
+            await setDoc(doc(db, "users", user.uid), profileUpdate, { merge: true });
+        }
+
+        if (auth.currentUser?.uid === user.uid) {
+            profileReady = true;
+            uploadButton.disabled = false;
+        }
     } catch (error) {
         console.error("Could not load the signed-in user's profile from Firestore.", error);
-        currentUsername = user.displayName?.trim() || user.email?.split("@")[0] || "Community Member";
-        profileUsername.textContent = currentUsername;
-        showNotice("Your account is signed in, but profile details could not be loaded. Showing defaults.");
-    } finally {
-        listenForPosts();
+        if (auth.currentUser?.uid === user.uid) {
+            showNotice("Your account is signed in, but profile details could not be loaded. Showing defaults.");
+            setPostFeedback("Posting is temporarily unavailable because your profile could not be verified.");
+        }
     }
+}
+
+window.addEventListener("pagehide", () => {
+    unsubscribePosts?.();
+    unsubscribePosts = null;
+});
+
+window.addEventListener("pageshow", () => {
+    if (currentUser && !unsubscribePosts) listenForPosts();
 });
 
 function listenForPosts() {
@@ -90,29 +146,56 @@ function listenForPosts() {
     feedError.hidden = true;
     postFeed.hidden = true;
 
-    const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+    const postsQuery = query(collectionGroup(db, "posts"), orderBy("createdAt", "desc"), limit(50));
     unsubscribePosts = onSnapshot(postsQuery, (snapshot) => {
         const fragment = document.createDocumentFragment();
+        const visiblePostIds = new Set();
 
         snapshot.forEach((postSnapshot) => {
             const data = postSnapshot.data({ serverTimestamps: "estimate" });
-            const post = document.querySelector("#post-template").content.firstElementChild.cloneNode(true);
+            const postId = postSnapshot.id;
+            visiblePostIds.add(postId);
+            let post = renderedPosts.get(postId);
+            if (!post) {
+                post = document.querySelector("#post-template").content.firstElementChild.cloneNode(true);
+                renderedPosts.set(postId, post);
+            }
             const username = typeof data.username === "string" && data.username.trim()
                 ? data.username.trim()
                 : "Community Member";
             const profileImageUrl = getSafeProfilePicture(data.profilePicture);
-            const imageUrl = getSafeProfilePicture(data.imageUrl);
+            const imageUrl = getSafeStorageImageUrl(data.imageUrl);
             const createdAt = data.createdAt?.toDate?.();
             const time = post.querySelector("time");
 
-            post.dataset.postId = data.postId || postSnapshot.id;
+            post.dataset.postId = postId;
             post.querySelector(".post-author h3").textContent = username;
             post.querySelector(".post-caption strong").textContent = username;
             post.querySelector(".caption-text").textContent = typeof data.caption === "string" ? data.caption : "";
-            post.querySelector(".post-header .avatar").src = profileImageUrl;
-            post.querySelector(".post-header .avatar").alt = `Profile picture for ${username}`;
-            post.querySelector(".post-image").src = imageUrl;
-            post.querySelector(".post-image").alt = `Post image shared by ${username}`;
+            const avatar = post.querySelector(".post-header .avatar");
+            avatar.onerror = () => {
+                avatar.onerror = null;
+                avatar.src = "https://i.pravatar.cc/96?img=12";
+            };
+            if (avatar.getAttribute("src") !== profileImageUrl) avatar.src = profileImageUrl;
+            avatar.alt = `Profile picture for ${username}`;
+
+            const postImage = post.querySelector(".post-image");
+            const imageFallback = post.querySelector(".post-image-fallback");
+            if (!imageUrl) {
+                postImage.removeAttribute("src");
+                postImage.hidden = true;
+                imageFallback.hidden = false;
+            } else if (postImage.getAttribute("src") !== imageUrl) {
+                postImage.hidden = false;
+                imageFallback.hidden = true;
+                postImage.onerror = () => {
+                    postImage.hidden = true;
+                    imageFallback.hidden = false;
+                };
+                postImage.src = imageUrl;
+            }
+            postImage.alt = `Post image shared by ${username}`;
 
             if (createdAt instanceof Date && !Number.isNaN(createdAt.valueOf())) {
                 time.dateTime = createdAt.toISOString();
@@ -130,6 +213,10 @@ function listenForPosts() {
             fragment.append(post);
         });
 
+        for (const postId of renderedPosts.keys()) {
+            if (!visiblePostIds.has(postId)) renderedPosts.delete(postId);
+        }
+
         postFeed.replaceChildren(fragment);
         const count = snapshot.size;
         feedCount.textContent = `${count} ${count === 1 ? "post" : "posts"}`;
@@ -145,9 +232,24 @@ function listenForPosts() {
         feedError.hidden = false;
         feedError.textContent = error.code === "permission-denied"
             ? "Posts could not be loaded. Check the Firestore rules for the posts collection."
-            : "Posts could not be loaded. Check your connection and try again.";
+            : error.code === "failed-precondition"
+                ? "Posts could not be loaded. A Firestore index may need to finish building."
+                : "Posts could not be loaded. Check your connection and try again.";
         feedCount.textContent = "Unavailable";
     });
+}
+
+function getSafeStorageImageUrl(value) {
+    if (typeof value !== "string" || !value.trim()) return "";
+
+    try {
+        const imageUrl = new URL(value);
+        return imageUrl.protocol === "https:" && imageUrl.hostname === "firebasestorage.googleapis.com"
+            ? imageUrl.href
+            : "";
+    } catch {
+        return "";
+    }
 }
 
 function getSafeProfilePicture(value) {
@@ -158,7 +260,7 @@ function getSafeProfilePicture(value) {
     try {
         const imageUrl = new URL(value, window.location.href);
         return imageUrl.protocol === "https:" || imageUrl.protocol === "http:"
-            ? imageUrl.href
+            ? value.trim()
             : "https://i.pravatar.cc/96?img=12";
     } catch {
         return "https://i.pravatar.cc/96?img=12";
@@ -228,6 +330,7 @@ function clearImageSelection() {
     uploadDropzone.hidden = false;
     uploadedImageUrlForRetry = null;
     postDocumentForRetry = null;
+    postSaveAttempted = false;
 }
 
 function setPostFeedback(text, state = "error") {
@@ -356,10 +459,15 @@ postForm.addEventListener("submit", async (event) => {
         setPostFeedback("Your sign-in session is not ready. Please reload or log in again.");
         return;
     }
+    if (!profileReady) {
+        setPostFeedback("Your profile is still loading. Please try again in a moment.");
+        return;
+    }
 
     const caption = captionInput.value.trim();
     const imageType = getImageType(file);
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "image";
+    const safeBaseName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\.[^.]*$/, "").slice(-95) || "image";
+    const safeName = `${safeBaseName}.${imageType.split("/")[1]}`;
     const uniqueId = globalThis.crypto?.randomUUID?.() || `${Date.now()}_${Math.random().toString(36).slice(2)}`;
     const imageRef = ref(storage, `posts/${currentUser.uid}/${uniqueId}_${safeName}`);
 
@@ -392,8 +500,8 @@ postForm.addEventListener("submit", async (event) => {
             uploadButtonLabel.textContent = "Saving post...";
         }
 
-        postDocumentForRetry ||= doc(collection(db, "posts"));
-        await setDoc(postDocumentForRetry, {
+        postDocumentForRetry ||= doc(collection(db, "users", currentUser.uid, "posts"));
+        const postData = {
             postId: postDocumentForRetry.id,
             userId: currentUser.uid,
             username: currentUsername,
@@ -401,9 +509,29 @@ postForm.addEventListener("submit", async (event) => {
             imageUrl: uploadedImageUrlForRetry,
             caption,
             createdAt: serverTimestamp()
-        });
+        };
+
+        if (postSaveAttempted) {
+            const savedPost = await getDoc(postDocumentForRetry);
+            if (savedPost.exists()) {
+                const savedData = savedPost.data();
+                if (savedData.userId !== currentUser.uid
+                    || savedData.imageUrl !== uploadedImageUrlForRetry
+                    || savedData.caption !== caption) {
+                    throw new Error("The post document ID is already in use.");
+                }
+            } else {
+                postSaveAttempted = false;
+            }
+        }
+
+        if (!postSaveAttempted) {
+            postSaveAttempted = true;
+            await setDoc(postDocumentForRetry, postData);
+        }
 
         postDocumentForRetry = null;
+        postSaveAttempted = false;
         uploadedImageUrlForRetry = null;
         clearImageSelection();
         captionInput.value = "";
@@ -413,7 +541,7 @@ postForm.addEventListener("submit", async (event) => {
         setPostFeedback(uploadedImageUrlForRetry ? postSaveErrorMessage(error) : uploadErrorMessage(error));
     } finally {
         isUploading = false;
-        uploadButton.disabled = false;
+        uploadButton.disabled = !profileReady;
         uploadButton.removeAttribute("aria-busy");
         uploadButtonLabel.textContent = "Upload Post";
         imageInput.disabled = false;
