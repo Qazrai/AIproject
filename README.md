@@ -784,3 +784,118 @@ If you cannot verify something from my code, clearly tell me what I need to chec
 I want a comprehensive Firebase Console setup guide tailored to my existing project, not a generic Firebase tutorial.)
 
 11. More Debugging
+
+(Prompt: 12
+# Task: Review and Improve the Existing Posting System
+
+I want you to review my entire existing image-posting system and determine whether it works correctly.
+
+**IMPORTANT: Do not automatically remake the posting system. If the current implementation works correctly, KEEP IT EXACTLY AS IT IS.** Only make changes if you identify a genuine bug, missing feature, or problem that prevents it from working properly.
+
+## 1. Inspect the Existing System
+
+Before changing anything, examine all relevant files, including:
+
+- `index.html`
+- Posting-related JavaScript files
+- Posting-related CSS files
+- Firebase initialization and configuration files
+- Firestore database operations
+- Firebase Storage upload operations
+- Authentication-related code
+
+Understand how the current posting system works and how its different files communicate with each other.
+
+## 2. Test the Existing Posting Process
+
+Check whether users can:
+
+1. Select an image from their device.
+2. Preview the selected image before posting.
+3. Remove or replace the selected image.
+4. Enter a caption.
+5. Submit a post.
+6. Upload the image to Firebase Storage.
+7. Save the image URL and post information in Firestore.
+8. Retrieve saved posts from Firestore.
+9. Display posts correctly on the main page.
+10. Display the correct username, profile picture, caption, image, and posting date.
+
+Also check whether the system handles:
+- Upload failures.
+- Firestore errors.
+- Empty captions, if supported.
+- Missing images.
+- Duplicate submissions.
+- Loading states.
+- Users who are not logged in.
+
+## 3. Preserve Working Code
+
+This is extremely important:
+
+- If a feature already works, do not rewrite it.
+- Do not replace the entire posting system just because you prefer another implementation.
+- Do not redesign the website.
+- Do not change the existing HTML layout.
+- Do not change CSS styling, colors, spacing, animations, or responsiveness.
+- Do not rename existing functions, variables, IDs, or classes unless absolutely necessary.
+- Do not remove existing functionality.
+- Do not create duplicate Firebase initialization files or duplicate event listeners.
+- Reuse the existing Firebase configuration and functions.
+
+## 4. Fix or Rebuild Only What Is Necessary
+
+If the current posting system has problems:
+
+- Explain what is broken and why.
+- Fix the smallest possible amount of code.
+- Preserve all working features.
+- Only rebuild a specific part if fixing the existing implementation is not practical.
+- Make sure Firebase Storage and Firestore work together correctly.
+- Ensure the Firestore document contains the correct user ID, username, profile picture, image URL, caption, and timestamp.
+- Ensure uploaded images are stored in an organized location, preferably separated by user ID.
+- Prevent users from accidentally submitting the same post multiple times.
+
+If the current implementation is already fully functional, make no unnecessary changes.
+
+## 5. Firebase Structure
+
+Inspect my existing Firestore structure before making assumptions.
+
+If I am using `users/{userId}/posts/{postId}`, preserve that structure unless there is a genuine technical reason to change it.
+
+The actual image should be uploaded to Firebase Storage, while Firestore should store the image download URL and post information.
+
+Do not store image files directly inside Firestore documents.
+
+## 6. Final Verification
+
+After making any necessary changes:
+
+- Check that all JavaScript references point to the correct files.
+- Check that all Firebase imports and functions are valid.
+- Check that event listeners are not duplicated.
+- Check that posts can be uploaded and retrieved.
+- Check that the existing design remains unchanged.
+- Check that no existing functionality was accidentally removed.
+- Check that errors are handled properly.
+
+## 7. Final Report
+
+When finished, provide a report containing:
+
+1. Whether the original posting system worked.
+2. Which features were already working.
+3. Which problems you discovered.
+4. Which files you modified.
+5. Exactly what you changed and why.
+6. Which features you deliberately left untouched.
+7. Any Firebase Console settings or security rules I still need to configure manually.
+
+**Final instruction: Prioritize preserving my existing implementation over rewriting it. I want a working posting system, not an unnecessary redesign or replacement of code that already works.**)
+
+12. Redoing posting code (No code was modified)
+
+(Prompt: 13
+)
