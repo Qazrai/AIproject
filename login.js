@@ -1,6 +1,6 @@
 "use strict";
 
-import { auth, db } from "./firebase.js";
+import { auth, db, ensurePostsCollection } from "./firebase.js";
 import {
     browserLocalPersistence,
     browserSessionPersistence,
@@ -9,7 +9,7 @@ import {
     setPersistence,
     signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { doc, getDoc, runTransaction, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { doc, getDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 document.addEventListener("DOMContentLoaded", () => {
     const loginView = document.querySelector("#login-view");
@@ -138,18 +138,6 @@ document.addEventListener("DOMContentLoaded", () => {
     function redirectAfterFirestoreWarning(text) {
         showMessage(`${text} Redirecting to your account page shortly.`, "error");
         window.setTimeout(() => window.location.assign("index.html"), 2800);
-    }
-
-    async function ensurePostsCollection(userId) {
-        const initialPostRef = doc(db, "users", userId, "posts", "__collection_init__");
-        await runTransaction(db, async (transaction) => {
-            const initialPost = await transaction.get(initialPostRef);
-            if (!initialPost.exists()) {
-                transaction.set(initialPostRef, {
-                    _collectionInitialized: true
-                });
-            }
-        });
     }
 
     loginForm.addEventListener("submit", async (event) => {

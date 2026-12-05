@@ -1,6 +1,6 @@
-import { auth, db, storage } from "./firebase.js";
+import { auth, db, storage, ensurePostsCollection } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { collection, collectionGroup, doc, getDoc, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { collection, collectionGroup, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { getDownloadURL, ref, uploadBytesResumable } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
 const profileTrigger = document.querySelector("#profile-trigger");
@@ -37,6 +37,11 @@ const aiImagePreview = document.querySelector("#ai-image-preview");
 const aiImageFileName = document.querySelector("#ai-image-file-name");
 const aiImageReplaceButton = document.querySelector("#ai-image-replace");
 const aiImageRemoveButton = document.querySelector("#ai-image-remove");
+const aiEditInstructions = document.querySelector("#ai-edit-instructions");
+const aiAnalyzeButton = document.querySelector("#ai-analyze-button");
+const aiAnalysisStatus = document.querySelector("#ai-analysis-status");
+const aiAnalysisResult = document.querySelector("#ai-analysis-result");
+const aiAnalysisResponse = document.querySelector("#ai-analysis-response");
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES_BY_EXTENSION = {
     jpg: "image/jpeg",
@@ -46,6 +51,9 @@ const IMAGE_TYPES_BY_EXTENSION = {
 };
 let previewUrl = null;
 let aiPreviewUrl = null;
+let aiSelectedFile = null;
+let isAnalyzingImage = false;
+let analyzerConfig = null;
 let noticeTimer;
 let currentUsername = "Community Member";
 let currentProfilePicture = profilePicture.src;
@@ -58,18 +66,6 @@ let postSaveAttempted = false;
 let unsubscribePosts = null;
 let activeUserId = null;
 const renderedPosts = new Map();
-
-async function ensurePostsCollection(userId) {
-    const initialPostRef = doc(db, "users", userId, "posts", "__collection_init__");
-    await runTransaction(db, async (transaction) => {
-        const initialPost = await transaction.get(initialPostRef);
-        if (!initialPost.exists()) {
-            transaction.set(initialPostRef, {
-                _collectionInitialized: true
-            });
-        }
-    });
-}
 
 onAuthStateChanged(auth, (user) => {
     if (!user) {
@@ -445,28 +441,77 @@ document.querySelector("#remove-image").addEventListener("click", clearImageSele
 function clearAiImageSelection() {
     if (aiPreviewUrl) URL.revokeObjectURL(aiPreviewUrl);
     aiPreviewUrl = null;
+    aiSelectedFile = null;
     aiImageInput.value = "";
     aiImagePreview.removeAttribute("src");
     aiImageFileName.textContent = "";
     aiEditSelected.hidden = true;
     aiEditUpload.hidden = false;
+    aiAnalysisResponse.textContent = "";
+    aiAnalysisResult.hidden = true;
+    setAiAnalysisStatus("");
+    updateAiAnalyzeButton();
+}
+
+function getAiImageType(file) {
+    const extension = file.name.split(".").pop()?.toLowerCase();
+    const typeByExtension = {
+        png: "image/png",
+        jpg: "image/jpeg",
+        jpeg: "image/jpeg",
+        webp: "image/webp"
+    }[extension];
+    const imageType = typeByExtension || file.type;
+    const supportedTypes = ["image/png", "image/jpeg", "image/webp"];
+
+    if (!supportedTypes.includes(imageType) || (file.type && file.type !== imageType)) return null;
+    return imageType;
+}
+
+function setAiAnalysisStatus(message, state = "") {
+    aiAnalysisStatus.textContent = message;
+    aiAnalysisStatus.hidden = !message;
+    if (state) aiAnalysisStatus.dataset.state = state;
+    else delete aiAnalysisStatus.dataset.state;
+}
+
+function updateAiAnalyzeButton() {
+    aiAnalyzeButton.disabled = isAnalyzingImage
+        || !analyzerConfig
+        || !analyzerConfig.modelAvailable
+        || !analyzerConfig.visionSupported
+        || !aiSelectedFile
+        || !getAiImageType(aiSelectedFile)
+        || aiSelectedFile.size > (analyzerConfig?.maxImageBytes || MAX_IMAGE_BYTES)
+        || !aiEditInstructions.value.trim();
 }
 
 aiImageInput.addEventListener("change", () => {
     const file = aiImageInput.files[0];
     if (!file) return;
 
-    if (file.type && !file.type.startsWith("image/")) {
+    if (!getAiImageType(file)) {
         clearAiImageSelection();
+        setAiAnalysisStatus("Choose a PNG, JPG, JPEG, or WEBP image.", "error");
+        return;
+    }
+    if (file.size > (analyzerConfig?.maxImageBytes || MAX_IMAGE_BYTES)) {
+        clearAiImageSelection();
+        setAiAnalysisStatus(`Choose an image smaller than ${formatFileSize(analyzerConfig?.maxImageBytes || MAX_IMAGE_BYTES)}.`, "error");
         return;
     }
 
     if (aiPreviewUrl) URL.revokeObjectURL(aiPreviewUrl);
     aiPreviewUrl = URL.createObjectURL(file);
+    aiSelectedFile = file;
     aiImagePreview.src = aiPreviewUrl;
     aiImageFileName.textContent = file.name;
     aiEditUpload.hidden = true;
     aiEditSelected.hidden = false;
+    aiAnalysisResponse.textContent = "";
+    aiAnalysisResult.hidden = true;
+    setAiAnalysisStatus("");
+    updateAiAnalyzeButton();
 });
 
 aiImageReplaceButton.addEventListener("click", () => {
@@ -475,6 +520,154 @@ aiImageReplaceButton.addEventListener("click", () => {
 });
 
 aiImageRemoveButton.addEventListener("click", clearAiImageSelection);
+
+function readImageAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            if (typeof reader.result !== "string") {
+                reject(new Error("The selected image could not be read."));
+                return;
+            }
+
+            const separator = reader.result.indexOf(",");
+            if (separator < 0) {
+                reject(new Error("The selected image could not be converted to a data URL."));
+                return;
+            }
+
+            resolve(`data:${getAiImageType(file)};base64,${reader.result.slice(separator + 1)}`);
+        };
+        reader.onerror = () => reject(reader.error || new Error("The selected image could not be read."));
+        reader.readAsDataURL(file);
+    });
+}
+
+function formatFileSize(bytes) {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+async function loadAnalyzerConfig() {
+    try {
+        const response = await fetch("/api/config");
+        if (!response.ok) {
+            const isJson = response.headers.get("content-type")?.includes("application/json");
+            const errorBody = isJson ? await response.json() : null;
+            throw new Error(errorBody?.error || (response.status === 404
+                ? "The local analyzer backend was not found. Start the site with npm start and refresh."
+                : `Backend returned HTTP ${response.status}.`));
+        }
+        const config = await response.json();
+        analyzerConfig = config;
+
+        if (!config.modelAvailable) {
+            setAiAnalysisStatus(`The configured model "${config.model}" is not available on the Unsloth server. Check UNSLOTH_MODEL.`, "error");
+        } else if (!config.visionSupported) {
+            setAiAnalysisStatus(`Vision support is not confirmed for "${config.model}". Verify the model supports images, then set UNSLOTH_MODEL_SUPPORTS_VISION=true in the server .env file.`, "error");
+        } else {
+            setAiAnalysisStatus(`Found vision model ${config.model}. Maximum image size: ${formatFileSize(config.maxImageBytes)}.`);
+        }
+    } catch (error) {
+        setAiAnalysisStatus(error instanceof TypeError
+            ? "Cannot reach the local analyzer backend. Start it with npm start and refresh this page."
+            : error.message || "Could not load analyzer configuration.", "error");
+    } finally {
+        updateAiAnalyzeButton();
+    }
+}
+
+loadAnalyzerConfig();
+
+aiEditInstructions.addEventListener("input", updateAiAnalyzeButton);
+
+aiAnalyzeButton.addEventListener("click", async () => {
+    if (isAnalyzingImage) return;
+
+    const file = aiSelectedFile;
+    const prompt = aiEditInstructions.value.trim();
+    if (!file || !getAiImageType(file)) {
+        setAiAnalysisStatus("Choose a PNG, JPG, JPEG, or WEBP image before submitting.", "error");
+        updateAiAnalyzeButton();
+        return;
+    }
+    if (!analyzerConfig || !analyzerConfig.modelAvailable || !analyzerConfig.visionSupported) {
+        setAiAnalysisStatus("The local analyzer is not configured for an available vision model. Check the backend status and .env settings.", "error");
+        updateAiAnalyzeButton();
+        return;
+    }
+    if (file.size > analyzerConfig.maxImageBytes) {
+        setAiAnalysisStatus(`This image exceeds the ${formatFileSize(analyzerConfig.maxImageBytes)} limit.`, "error");
+        updateAiAnalyzeButton();
+        return;
+    }
+    if (!prompt) {
+        setAiAnalysisStatus("Enter a prompt describing what you want the AI to analyze.", "error");
+        aiEditInstructions.focus();
+        updateAiAnalyzeButton();
+        return;
+    }
+
+    isAnalyzingImage = true;
+    updateAiAnalyzeButton();
+    aiImageInput.disabled = true;
+    aiImageReplaceButton.disabled = true;
+    aiImageRemoveButton.disabled = true;
+    aiEditInstructions.disabled = true;
+    aiAnalyzeButton.setAttribute("aria-busy", "true");
+    aiAnalyzeButton.textContent = "Analyzing...";
+    setAiAnalysisStatus(`Analyzing your image with ${analyzerConfig.model}...`);
+
+    let timeoutId;
+    try {
+        const imageDataUrl = await readImageAsDataUrl(file);
+        const controller = new AbortController();
+        timeoutId = window.setTimeout(() => controller.abort(), analyzerConfig.timeoutMs);
+        const response = await fetch("/api/analyze-image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt, imageDataUrl }),
+            signal: controller.signal
+        });
+
+        let result;
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error("The local analyzer returned an invalid response. Please try again.");
+        }
+
+        if (!response.ok) {
+            throw new Error(typeof result.error === "string" ? result.error : `The local analyzer returned HTTP ${response.status}.`);
+        }
+
+        const answer = result?.response;
+        if (typeof answer !== "string" || !answer.trim()) {
+            throw new Error("The analyzer returned no response text.");
+        }
+
+        aiAnalysisResponse.textContent = answer.trim();
+        aiAnalysisResult.hidden = false;
+        setAiAnalysisStatus("Analysis complete.", "success");
+    } catch (error) {
+        if (error.name === "AbortError") {
+            setAiAnalysisStatus("The request timed out. Try again with a smaller image or shorter prompt.", "error");
+        } else if (error instanceof TypeError) {
+            setAiAnalysisStatus("Could not reach the local analyzer backend. Make sure it is running and try again.", "error");
+        } else {
+            setAiAnalysisStatus(error.message || "Image analysis failed. Check the local analyzer server and try again.", "error");
+        }
+    } finally {
+        window.clearTimeout(timeoutId);
+        isAnalyzingImage = false;
+        aiImageInput.disabled = false;
+        aiImageReplaceButton.disabled = false;
+        aiImageRemoveButton.disabled = false;
+        aiEditInstructions.disabled = false;
+        aiAnalyzeButton.removeAttribute("aria-busy");
+        aiAnalyzeButton.textContent = "Analyze Image";
+        updateAiAnalyzeButton();
+    }
+});
 
 captionInput.addEventListener("input", () => {
     const remaining = captionInput.maxLength - captionInput.value.length;

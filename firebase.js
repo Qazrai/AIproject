@@ -4,7 +4,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { doc, getFirestore, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { getStorage } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
 const firebaseConfig = {
@@ -21,6 +21,16 @@ export const firebaseApp = initializeApp(firebaseConfig);
 export const auth = getAuth(firebaseApp);
 export const db = getFirestore(firebaseApp);
 export const storage = getStorage(firebaseApp);
+
+export async function ensurePostsCollection(userId) {
+    const initialPostRef = doc(db, "users", userId, "posts", "posts_initialized");
+    await runTransaction(db, async (transaction) => {
+        const initialPost = await transaction.get(initialPostRef);
+        if (!initialPost.exists()) {
+            transaction.set(initialPostRef, { _collectionInitialized: true });
+        }
+    });
+}
 
 // Analytics is optional; authentication and Firestore continue if unavailable.
 isSupported().then((supported) => {

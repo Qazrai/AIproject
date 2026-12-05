@@ -27,6 +27,9 @@
       "storage.rules",
       "storage.cors.json",
       "README.md",
+      "server.js",
+      "package.json",
+      "package-lock.json",
       "dataconnect/**"
     ]
   }

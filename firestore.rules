@@ -64,7 +64,7 @@ service cloud.firestore {
         }
 
         function isInitialCollectionDocument() {
-          return postId == '__collection_init__'
+          return postId == 'posts_initialized'
             && request.resource.data.keys().hasOnly(['_collectionInitialized'])
             && request.resource.data.keys().hasAll(['_collectionInitialized'])
             && request.resource.data._collectionInitialized == true;
