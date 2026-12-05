@@ -44,7 +44,7 @@
             <div class="ai-edit-content">
                 <label class="ai-edit-upload" id="ai-edit-upload" for="ai-image-input">
                     <span>Choose an image from your device</span>
-                    <input id="ai-image-input" type="file" accept="image/*">
+                    <input id="ai-image-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
                 </label>
 
                 <div class="ai-edit-selected" id="ai-edit-selected" hidden>
@@ -58,8 +58,14 @@
                     </div>
                 </div>
 
-                <label class="ai-edit-label" for="ai-edit-instructions">Editing instructions</label>
-                <textarea class="ai-edit-instructions" id="ai-edit-instructions" rows="5" placeholder="Describe the changes you want to make to this image..."></textarea>
+                <label class="ai-edit-label" for="ai-edit-instructions">Prompt</label>
+                <textarea class="ai-edit-instructions" id="ai-edit-instructions" rows="5" placeholder="What would you like the AI to analyze about this image?"></textarea>
+                <button class="primary-button ai-analysis-button" id="ai-analyze-button" type="button" disabled>Analyze Image</button>
+                <p class="ai-analysis-status" id="ai-analysis-status" role="status" aria-live="polite" hidden></p>
+                <section class="ai-analysis-result" id="ai-analysis-result" aria-labelledby="ai-analysis-result-title" hidden>
+                    <h3 id="ai-analysis-result-title">AI response</h3>
+                    <p id="ai-analysis-response"></p>
+                </section>
             </div>
         </section>
 
