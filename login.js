@@ -199,6 +199,13 @@ document.addEventListener("DOMContentLoaded", () => {
         clearMessage();
         if (!validateEmailAndPassword(signupForm)) return;
 
+        const username = signupForm.elements.username;
+        if (!username.value.trim()) {
+            showMessage("Please enter a username.");
+            username.focus();
+            return;
+        }
+
         const password = signupForm.elements.password;
         const confirmPassword = signupForm.elements.confirmPassword;
         if (!confirmPassword.value) {
@@ -231,7 +238,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     uid: user.uid,
                     email: user.email,
                     createdAt: serverTimestamp(),
-                    username: user.displayName?.trim().slice(0, 80) || user.email?.split("@")[0] || "Community Member",
+                    username: username.value.trim().slice(0, 80),
                     profilePicture: user.photoURL || "https://i.pravatar.cc/96?img=12"
                 }, { merge: true });
                 window.location.assign("index.html");

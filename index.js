@@ -46,6 +46,7 @@ let isUploading = false;
 let profileReady = false;
 let uploadedImageUrlForRetry = null;
 let postDocumentForRetry = null;
+let postSaveAttempted = false;
 let unsubscribePosts = null;
 let activeUserId = null;
 const renderedPosts = new Map();
@@ -231,7 +232,9 @@ function listenForPosts() {
         feedError.hidden = false;
         feedError.textContent = error.code === "permission-denied"
             ? "Posts could not be loaded. Check the Firestore rules for the posts collection."
-            : "Posts could not be loaded. Check your connection and try again.";
+            : error.code === "failed-precondition"
+                ? "Posts could not be loaded. A Firestore index may need to finish building."
+                : "Posts could not be loaded. Check your connection and try again.";
         feedCount.textContent = "Unavailable";
     });
 }
@@ -327,6 +330,7 @@ function clearImageSelection() {
     uploadDropzone.hidden = false;
     uploadedImageUrlForRetry = null;
     postDocumentForRetry = null;
+    postSaveAttempted = false;
 }
 
 function setPostFeedback(text, state = "error") {
@@ -497,7 +501,7 @@ postForm.addEventListener("submit", async (event) => {
         }
 
         postDocumentForRetry ||= doc(collection(db, "users", currentUser.uid, "posts"));
-        await setDoc(postDocumentForRetry, {
+        const postData = {
             postId: postDocumentForRetry.id,
             userId: currentUser.uid,
             username: currentUsername,
@@ -505,9 +509,29 @@ postForm.addEventListener("submit", async (event) => {
             imageUrl: uploadedImageUrlForRetry,
             caption,
             createdAt: serverTimestamp()
-        });
+        };
+
+        if (postSaveAttempted) {
+            const savedPost = await getDoc(postDocumentForRetry);
+            if (savedPost.exists()) {
+                const savedData = savedPost.data();
+                if (savedData.userId !== currentUser.uid
+                    || savedData.imageUrl !== uploadedImageUrlForRetry
+                    || savedData.caption !== caption) {
+                    throw new Error("The post document ID is already in use.");
+                }
+            } else {
+                postSaveAttempted = false;
+            }
+        }
+
+        if (!postSaveAttempted) {
+            postSaveAttempted = true;
+            await setDoc(postDocumentForRetry, postData);
+        }
 
         postDocumentForRetry = null;
+        postSaveAttempted = false;
         uploadedImageUrlForRetry = null;
         clearImageSelection();
         captionInput.value = "";
