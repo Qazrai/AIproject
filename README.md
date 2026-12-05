@@ -898,4 +898,243 @@ When finished, provide a report containing:
 12. Redoing posting code (No code was modified)
 
 (Prompt: 13
+I want you to implement a new **AI Image Editing container** into my existing `index.html`.
+
+
+
+The purpose of this container is to allow users to upload an image directly from their local computer and write instructions describing how they want that image edited.
+
+
+
+**IMPORTANT: Preserve my existing website. Do not redesign, remove, or unnecessarily modify any existing sections or functionality.**
+
+### 1. Inspect my existing project
+
+Before making any changes:
+
+- Read my existing `index.html`.
+- Inspect the CSS files associated with it.
+- Understand my current website layout, colors, typography, spacing, and design conventions.
+- Identify the best location for the new container.
+
+### 2. Create the image editing container
+
+Create a visually appealing container that fits naturally into my existing website.
+
+
+
+Inside the container, implement the following elements:
+
+
+
+**A. Local Image Upload**
+
+- Add an image upload area.
+- Allow users to select an image directly from their local computer.
+- Use an HTML file input with `accept="image/*"`.
+- Allow users to preview the uploaded image inside the container.
+- Make sure the preview maintains the image's original aspect ratio.
+- Add a way to remove the uploaded image and select another one.
+- Do not upload the image to Firebase Storage or any external server. Keep the image local to the browser for now.
+
+**B. Image Editing Instructions**
+
+- Add a text area where users can describe the edits they want.
+- Allow multiple lines of text.
+- Give the text area a suitable placeholder, such as: "Describe the changes you want to make to this image..."
+- Make sure long instructions wrap naturally and the text stays inside the text area.
+- Allow the text area to expand vertically or provide enough space for longer instructions.
+
+**C. Interface Layout**
+
+- Keep the uploaded image preview and editing instructions organized within the same container.
+- Make the layout clean, intuitive, and visually consistent with my website.
+- Ensure the layout adapts properly to mobile screens.
+
+### 3. JavaScript functionality
+
+Unlike the previous empty container, this feature needs basic JavaScript functionality.
+
+
+
+Implement only the following:
+
+- Open the local file selector when the user clicks the upload area.
+- Display the selected image using a local browser preview.
+- Allow the user to replace the currently selected image.
+- Allow the user to remove the selected image.
+- Allow the user to type and edit their instructions.
+
+Use `URL.createObjectURL()` for the local image preview and revoke previous object URLs when replacing or removing images.
+
+### 4. Do NOT implement AI editing yet
+
+This is extremely important.
+
+
+
+I will connect this interface to an AI image-editing system later.
+
+
+
+For now:
+
+- Do not connect to any AI API.
+- Do not use Firebase.
+- Do not upload images to a server.
+- Do not implement image generation or image manipulation.
+- Do not add API keys or backend functionality.
+- Do not invent any AI editing functionality.
+
+The text area is only for collecting the user's editing instructions.
+
+### 5. Code organization
+
+- Keep HTML, CSS, and JavaScript separated according to my existing project structure.
+- Use unique class names and IDs for the new feature.
+- Avoid unnecessary dependencies and external libraries.
+- Write clean, readable, maintainable code.
+- Do not duplicate existing CSS rules or functionality.
+
+### 6. Final verification
+
+After implementation:
+
+1. Verify that local image selection works.
+2. Verify that the uploaded image appears in the preview.
+3. Verify that replacing and removing images works.
+4. Verify that the instructions text area works.
+5. Verify that the layout is responsive.
+6. Make sure all existing website functionality remains intact.
+
+Explain which files you modified and how the new interface works.
+
+
+
+**FINAL GOAL:** I want a self-contained image-editing interface inside `index.html` where I can locally select an image, see its preview, and type instructions describing exactly what I want changed. I will implement the actual AI image-editing functionality in a later stage.)
+
+13. Adding AI image editor section
+
+(Prompt: 14
+I want you to reposition my **Community Feed** section so that it appears directly underneath the user's profile picture and profile name.
+
+### 1. Inspect the existing code
+- Read my existing `index.html` and associated CSS files.
+- Locate the profile picture element.
+- Locate the profile name element.
+- Locate the Community Feed section.
+- Understand how the current layout is structured before making changes.
+
+### 2. Reposition the Community Feed
+- Move the existing Community Feed section directly underneath the profile picture and profile name.
+- Keep the profile picture and name above the Community Feed.
+- Maintain appropriate spacing between the profile information and the feed.
+- Make sure the feed aligns naturally with the profile section.
+- Use the existing layout system (Flexbox, CSS Grid, or whatever my project currently uses).
+
+### 3. Preserve existing functionality
+- Do not recreate the Community Feed.
+- Do not duplicate its HTML elements.
+- Move the existing section instead.
+- Preserve all existing feed functionality, including posts, images, interactions, and Firebase connections.
+- Do not modify the posting system or database logic.
+- Preserve existing profile picture and profile name functionality.
+
+### 4. Styling and responsiveness
+- Maintain my existing website's visual design.
+- Adjust only the CSS necessary to accommodate the new position.
 )
+
+14. Repositioning
+
+(Prompt: 15
+I want you to reposition my **profile picture and profile name back to the top-right corner of my website**, while keeping the Community Feed directly underneath the profile section.
+
+### 1. Inspect the existing layout
+- Review my current `index.html` and associated CSS.
+- Locate the profile picture, profile name, and Community Feed.
+- Understand the current positioning before making changes.
+
+### 2. Reposition the profile section
+- Move the profile picture and profile name to the top-right corner of the page.
+- Keep them aligned horizontally if my existing design supports it.
+- Maintain appropriate spacing from the top and right edges.
+- Ensure the profile section stays visible and does not overlap other content.
+
+### 3. Preserve the Community Feed
+- Keep the Community Feed underneath the profile section in the page's intended layout.
+- Do not move the feed back to its previous position.
+- Ensure the feed has its own appropriate alignment and spacing.
+- Do not duplicate or recreate the feed.
+
+### 4. Preserve existing functionality
+- Keep the existing profile picture and name functionality.
+- Preserve Firebase connections and user authentication.
+- Do not modify the posting system, database logic, or existing interactions.
+- Do not remove or rename existing HTML elements, classes, or IDs unless absolutely necessary.
+
+### 5. Responsive design
+- Make sure the profile picture and name remain properly positioned on desktop.
+- Adjust the layout appropriately for mobile screens.
+- Prevent overlapping with navigation menus or other website elements.
+
+### 6. Final verification
+- Confirm the profile picture and name appear at the top-right.
+- Confirm the Community Feed remains underneath the profile section.
+- Confirm all existing functionality still works.
+- Explain which HTML and CSS changes you made.
+
+**IMPORTANT:** Only adjust the positioning and styling necessary to achieve this layout. Preserve all my existing work.)
+
+(Prompt: 16
+I want you to **swap the positions of my AI Image Editing section and Community Feed section** on my existing website.
+
+### 1. Desired layout
+Change the current layout so that:
+
+1. **AI Image Editing** appears at the top.
+2. **Community Feed** appears underneath AI Image Editing, at the bottom.
+
+The AI Image Editing section should be the first main content section users see, while the Community Feed should be positioned below it.
+
+### 2. Inspect the existing code
+- Review my existing `index.html` and associated CSS files.
+- Locate both sections.
+- Understand the current HTML structure and layout system before making changes.
+
+### 3. Swap the sections
+- Reposition the existing AI Image Editing section to the top.
+- Reposition the existing Community Feed section to the bottom.
+- Preserve both sections and all their existing HTML elements.
+- Do not recreate, duplicate, or rewrite either section.
+- Use the existing CSS Grid, Flexbox, or HTML structure where appropriate.
+
+### 4. Preserve existing functionality
+Do not modify:
+- Local image upload functionality.
+- Image preview functionality.
+- Image editing instructions text area.
+- Firebase connections.
+- Community Feed posting functionality.
+- Existing posts, images, and interactions.
+- User authentication.
+- Profile picture and profile name positioning.
+
+Keep my profile picture and name at the top-right corner of the website.
+
+### 5. Styling and responsiveness
+- Maintain the existing website design.
+- Preserve appropriate spacing between the two sections.
+- Ensure both sections use the available content width appropriately.
+- Make sure the new order works on desktop and mobile.
+- Avoid breaking existing grid layouts or responsive styling.
+
+### 6. Final verification
+After implementing the changes:
+1. Verify AI Image Editing appears above Community Feed.
+2. Verify Community Feed appears underneath AI Image Editing.
+3. Verify the profile picture and name remain at the top-right.
+4. Test that both sections retain their existing functionality.
+5. Explain which files you modified.
+
+**IMPORTANT:** This is a layout rearrangement, not a redesign. Keep everything else exactly as it is and only change the positioning/order of these two sections.)

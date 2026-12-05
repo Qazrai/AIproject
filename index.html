@@ -16,7 +16,6 @@
                 <span class="brand-mark" aria-hidden="true">Y</span>
                 <span class="brand-name">Your Website</span>
             </a>
-
             <div class="profile-menu-wrap">
                 <button class="profile-trigger" id="profile-trigger" type="button" aria-expanded="false" aria-controls="profile-menu">
                     <img class="avatar avatar-nav" id="profile-picture" src="https://i.pravatar.cc/96?img=12" alt="">
@@ -34,6 +33,36 @@
     </header>
 
     <main class="content-shell">
+        <section class="future-feature-box card" id="future-feature-box" aria-labelledby="ai-image-edit-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">CREATIVE TOOLS</p>
+                    <h2 id="ai-image-edit-title">AI Image Editing</h2>
+                </div>
+            </div>
+
+            <div class="ai-edit-content">
+                <label class="ai-edit-upload" id="ai-edit-upload" for="ai-image-input">
+                    <span>Choose an image from your device</span>
+                    <input id="ai-image-input" type="file" accept="image/*">
+                </label>
+
+                <div class="ai-edit-selected" id="ai-edit-selected" hidden>
+                    <div class="ai-edit-preview">
+                        <img id="ai-image-preview" alt="Selected image preview">
+                    </div>
+                    <div class="ai-edit-image-actions">
+                        <span class="ai-edit-file-name" id="ai-image-file-name"></span>
+                        <button class="ai-edit-action" id="ai-image-replace" type="button">Replace image</button>
+                        <button class="ai-edit-action ai-edit-remove" id="ai-image-remove" type="button">Remove image</button>
+                    </div>
+                </div>
+
+                <label class="ai-edit-label" for="ai-edit-instructions">Editing instructions</label>
+                <textarea class="ai-edit-instructions" id="ai-edit-instructions" rows="5" placeholder="Describe the changes you want to make to this image..."></textarea>
+            </div>
+        </section>
+
         <section class="composer card" aria-labelledby="composer-title">
             <div class="section-heading">
                 <div>

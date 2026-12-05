@@ -63,29 +63,40 @@ service cloud.firestore {
           );
         }
 
+        function isInitialCollectionDocument() {
+          return postId == '__collection_init__'
+            && request.resource.data.keys().hasOnly(['_collectionInitialized'])
+            && request.resource.data.keys().hasAll(['_collectionInitialized'])
+            && request.resource.data._collectionInitialized == true;
+        }
+
+        function isValidPost() {
+          return request.resource.data.keys().hasOnly([
+              'postId', 'userId', 'username', 'profilePicture', 'imageUrl', 'caption', 'createdAt'
+            ])
+            && request.resource.data.keys().hasAll([
+              'postId', 'userId', 'username', 'profilePicture', 'imageUrl', 'caption', 'createdAt'
+            ])
+            && request.resource.data.postId == postId
+            && request.resource.data.userId == userId
+            && matchesOwnProfile()
+            && request.resource.data.username is string
+            && request.resource.data.username.size() <= 80
+            && request.resource.data.profilePicture is string
+            && request.resource.data.profilePicture.size() <= 2048
+            && request.resource.data.imageUrl is string
+            && request.resource.data.imageUrl.size() <= 2048
+            && usesOwnStorageImage()
+            && request.resource.data.caption is string
+            && request.resource.data.caption.size() <= 500
+            && request.resource.data.createdAt == request.time;
+        }
+
         allow read: if request.auth != null;
 
         allow create: if request.auth != null
           && request.auth.uid == userId
-          && request.resource.data.keys().hasOnly([
-            'postId', 'userId', 'username', 'profilePicture', 'imageUrl', 'caption', 'createdAt'
-          ])
-          && request.resource.data.keys().hasAll([
-            'postId', 'userId', 'username', 'profilePicture', 'imageUrl', 'caption', 'createdAt'
-          ])
-          && request.resource.data.postId == postId
-          && request.resource.data.userId == userId
-          && matchesOwnProfile()
-          && request.resource.data.username is string
-          && request.resource.data.username.size() <= 80
-          && request.resource.data.profilePicture is string
-          && request.resource.data.profilePicture.size() <= 2048
-          && request.resource.data.imageUrl is string
-          && request.resource.data.imageUrl.size() <= 2048
-          && usesOwnStorageImage()
-          && request.resource.data.caption is string
-          && request.resource.data.caption.size() <= 500
-          && request.resource.data.createdAt == request.time;
+          && (isInitialCollectionDocument() || isValidPost());
 
         allow update, delete: if false;
       }
