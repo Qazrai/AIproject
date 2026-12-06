@@ -639,20 +639,19 @@ kreaGenerateButton.addEventListener("click", async () => {
         try {
             result = await response.json();
         } catch {
-            throw new Error(response.status === 404
-                ? "The image editing backend is not available on this hosting site. Start the local server with npm start, or configure a production backend."
-                : "The image editor returned an invalid response. Please try again.");
+            throw new Error(response.status === 404 || response.status === 405
+                ? "The local image-editing backend is not running. Start the site with npm start, then open http://localhost:3000."
+                : "The image-editing backend returned an invalid response.");
         }
-        if (!response.ok) {
-            throw new Error(response.status === 404
-                ? "The image editing backend is not available on this hosting site. Start the local server with npm start, or configure a production backend."
-                : typeof result.error === "string" ? result.error : `The image editor returned HTTP ${response.status}.`);
-        }
+        if (!response.ok) throw new Error(typeof result?.error === "string" ? result.error : `The image-editing backend returned HTTP ${response.status}.`);
 
         const image = result?.imageDataUrl;
         if (typeof image !== "string" || !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(image)) {
-            throw new Error("The image editor did not return a valid image.");
+            throw new Error("The image-editing backend did not return a valid edited image.");
         }
+        const decodedResult = new Image();
+        decodedResult.src = image;
+        await decodedResult.decode();
         kreaEditedDataUrl = image;
         kreaEditedPreview.src = image;
         kreaEditedPreview.hidden = false;
@@ -663,7 +662,7 @@ kreaGenerateButton.addEventListener("click", async () => {
         if (error.name === "AbortError") {
             setKreaStatus("Image editing timed out. Keep your image and prompt, then try again.", "error");
         } else if (error instanceof TypeError) {
-            setKreaStatus("Could not reach the image editing backend. Start it with npm start and try again.", "error");
+            setKreaStatus("Could not reach the local image-editing backend. Start the site with npm start and open it at http://localhost:3000.", "error");
         } else {
             setKreaStatus(error.message || "Image editing failed. Your original image and instructions are still available.", "error");
         }

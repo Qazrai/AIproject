@@ -1665,3 +1665,176 @@ I only want you to add a Contact Us page and integrate it into my existing websi
 If something already exists and works, keep it. Only add what is necessary.)
 
 18. Create the contact us page
+
+(Prompt: 19
+# Task: Remove AI Image Analysis From index.html Without Affecting Anything Else
+
+I want you to carefully modify my existing `index.html` to completely remove the **AI Image Analysis** feature from my website.
+
+
+
+**IMPORTANT: Everything else on my website is already working. Do not rebuild, redesign, reorganize, or unnecessarily modify anything.**
+
+### 1. Remove AI Image Analysis
+
+- Identify the entire AI Image Analysis section of my website.
+- Remove its HTML elements, interface, buttons, input fields, image upload components, and related UI.
+- Remove any text, labels, headings, or navigation links that specifically belong to AI Image Analysis.
+- Remove the JavaScript functionality, event listeners, API calls, and related code that exclusively support AI Image Analysis.
+- Remove any CSS that exclusively belongs to the AI Image Analysis section, if applicable.
+
+### 2. KEEP AI Image Editor
+
+**DO NOT REMOVE OR MODIFY MY AI IMAGE EDITOR.**
+
+
+
+My AI Image Editor must remain completely intact, including:
+
+- Image uploading functionality.
+- Text prompts and editing instructions.
+- AI image generation and editing functionality.
+- Before-and-after image comparison.
+- Displaying the original image beside the generated image.
+- API connections and backend communication.
+- All existing buttons, controls, and functionality.
+
+Do not accidentally remove shared functions, variables, event listeners, API configurations, or dependencies that are also used by my AI Image Editor.
+
+### 3. KEEP EVERYTHING ELSE
+
+Preserve every other existing feature and section of my website, including:
+
+- Login and registration.
+- User authentication.
+- Firebase integration.
+- User profiles.
+- Image posting and uploading.
+- Posts and galleries.
+- Navigation and menus.
+- Existing layouts and styling.
+- All other website functionality.
+
+### 4. Strict Modification Rules
+
+- Work directly with my existing `index.html`.
+- Do not replace my entire HTML file with a newly generated version.
+- Do not rewrite working code just to make it cleaner.
+- Do not rename existing IDs, classes, variables, or functions unless absolutely necessary for removing AI Image Analysis.
+- Do not modify Firebase configurations, authentication logic, database connections, or storage functionality.
+- Do not change the website's appearance outside the removed AI Image Analysis section.
+- Do not remove shared CSS or JavaScript that other features depend on.
+- Do not introduce new dependencies or libraries.
+
+### 5. Verify Everything Afterward
+
+After making the changes:
+
+1. Review the modified `index.html` and confirm AI Image Analysis has been completely removed.
+2. Confirm AI Image Editor is still present and functional.
+3. Check that all remaining buttons, event listeners, and navigation links still work.
+4. Check for broken JavaScript references caused by removing AI Image Analysis.
+5. Ensure there are no unnecessary changes to unrelated sections.
+6. Confirm Firebase functionality and existing integrations remain untouched.
+
+### Final Requirement
+
+**ONLY REMOVE AI IMAGE ANALYSIS. KEEP AI IMAGE EDITOR AND EVERYTHING ELSE EXACTLY AS THEY ARE.**
+
+
+
+Before finishing, provide a brief summary of:
+
+- What AI Image Analysis code and elements were removed.
+- What files were modified.
+- What existing features were preserved.
+- Any issues you discovered during verification.
+
+If something is shared between AI Image Analysis and another feature, preserve the shared code and remove only the parts exclusive to AI Image Analysis.)
+
+19. Complete Revamp
+
+(Prompt: 20
+# Task: Verify AI Image Editor Hugging Face Connection
+
+I want you to inspect my existing website and double-check that my **AI Image Editor** is correctly connected to my Hugging Face Space:
+
+
+
+[https://huggingface.co/spaces/waitinghere/Krea2T-Revamped](https://huggingface.co/spaces/waitinghere/Krea2T-Revamped)
+
+### 1. Verify the Connection
+
+Inspect my existing code and verify that:
+
+- My AI Image Editor sends image editing requests to the correct Hugging Face Space.
+- The Space URL is exactly `https://huggingface.co/spaces/waitinghere/Krea2T-Revamped`.
+- The correct API endpoint and request format are being used.
+- Uploaded images are correctly sent to the Hugging Face Space.
+- My text prompts are correctly included in the requests.
+- The Space's generated or edited image is correctly received.
+- The returned image is properly displayed in my AI Image Editor.
+- Before-and-after image comparison continues to work.
+
+### 2. Check API Compatibility
+
+Inspect the Hugging Face Space and compare its actual API requirements with my implementation.
+
+
+
+Check:
+
+- Correct API endpoint.
+- Correct HTTP request method.
+- Required headers and authentication.
+- Correct image input format.
+- Correct prompt parameter.
+- Correct response format.
+- Error handling and loading states.
+- Whether the Space is accessible and running.
+
+Do not assume the API format. Verify it against the actual Hugging Face Space implementation or API documentation.
+
+### 3. Fix Connection Issues If Necessary
+
+If you discover that my website is not correctly connected:
+
+- Fix only the code responsible for the Hugging Face connection.
+- Preserve my existing AI Image Editor interface.
+- Preserve image uploading and text prompt functionality.
+- Preserve the before-and-after comparison.
+- Keep all existing website features untouched.
+
+### 4. Security
+
+- Do not expose Hugging Face access tokens in frontend JavaScript or HTML.
+- Check whether authentication is required.
+- If a token is needed, use my existing secure backend configuration or environment variables.
+- Never hardcode secrets into publicly accessible files.
+
+### 5. Strict Rules
+
+**DO NOT REBUILD MY WEBSITE.**
+
+- Do not redesign `index.html`.
+- Do not remove or modify unrelated features.
+- Do not change Firebase authentication, database, or storage functionality.
+- Do not modify other API integrations.
+- Do not unnecessarily reorganize my scripts or CSS.
+- Make the smallest changes necessary.
+
+### 6. Final Verification Report
+
+When finished, tell me:
+
+1. Is my AI Image Editor connected to the correct Hugging Face Space?
+2. Is the API endpoint correct?
+3. Are images and text prompts being transmitted correctly?
+4. Are generated images being received correctly?
+5. Did you discover any connection or authentication problems?
+6. What files did you modify?
+7. Did you successfully test the complete image-editing workflow?
+
+**IMPORTANT: Do not claim the connection works unless you have actually verified it. If you cannot test something, clearly explain what remains unverified.**)
+
+20. So much debugging
