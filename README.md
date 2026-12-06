@@ -1484,3 +1484,184 @@ Clearly distinguish between confirmed functionality, problems fixed, and setting
 Prioritize correctness, security, data integrity, free-tier compatibility, and preserving my existing website features over unnecessary code changes.)
 
 17. Firebase is not connected for some reason.
+
+(Prompt: 18
+# Create a Contact Us Page Without Removing or Replacing Existing Files
+
+I want you to create a complete **Contact Us** page for my website.
+
+Before making any changes, inspect my entire project to understand its existing file structure, website design, CSS styling, JavaScript functionality, navigation system, and overall visual identity.
+
+## 1. IMPORTANT: Preserve All Existing Files
+
+This is my highest priority.
+
+- Do not delete any existing files.
+- Do not rename existing files.
+- Do not move existing files into different folders.
+- Do not overwrite existing pages.
+- Do not remove existing HTML, CSS, JavaScript, or other assets.
+- Do not remove or disable any existing website functionality.
+- Do not rebuild the entire website.
+- Do not replace existing systems with simplified alternatives.
+
+If you need additional files, create new ones.
+
+If you need to modify an existing file, such as a navigation menu or shared stylesheet, make only the necessary additions while preserving all existing code and functionality.
+
+Before editing, inspect the existing project structure and identify which files need to be created or modified.
+
+## 2. Create the Contact Us Page
+
+Create a fully functional Contact Us page that fits naturally into my existing website.
+
+The page should include:
+
+### Page Header
+- A clear Contact Us heading.
+- A short welcoming description explaining how visitors can contact us.
+- A clean and visually appealing introduction.
+
+### Contact Information
+Create an area displaying relevant contact information.
+
+Include:
+- Email address.
+- Social media links, if existing links are available in the project.
+- Other contact information if already provided elsewhere on the website.
+
+Do not invent email addresses, phone numbers, or social media accounts. If information is missing, create clearly marked placeholders that I can replace later.
+
+### Contact Form
+
+Create a contact form containing:
+
+- Name input.
+- Email input.
+- Subject input.
+- Message textarea.
+- Submit button.
+
+Requirements:
+- All fields should have appropriate labels.
+- Use correct input types.
+- Make required fields mandatory.
+- Validate email formatting.
+- Prevent empty submissions.
+- Display clear success and error messages.
+- Prevent accidental duplicate submissions while a message is being sent.
+- Make the form responsive on mobile devices.
+
+## 3. Contact Form Functionality
+
+Inspect my existing backend and Firebase implementation before deciding how to handle form submissions.
+
+If my current website already has an appropriate email or contact submission system, reuse it.
+
+If no submission system exists:
+
+- Do not automatically introduce paid services.
+- Do not introduce unnecessary third-party APIs.
+- Do not expose private API keys or credentials in frontend JavaScript.
+- Do not pretend that a message was successfully sent when it was not.
+- Explain what additional configuration is required to enable actual email delivery.
+
+If a free and secure implementation is available with my existing infrastructure, you may implement it.
+
+Otherwise, create the frontend form and clearly explain what remains necessary for actual message delivery.
+
+## 4. Website Design and Styling
+
+Make the Contact Us page match my existing website.
+
+Before styling, inspect:
+- Existing color palette.
+- Typography.
+- Font sizes.
+- Navigation design.
+- Button styles.
+- Backgrounds.
+- Spacing.
+- Grid and flexbox layouts.
+- Responsive breakpoints.
+- Existing animations and transitions.
+
+Reuse existing CSS classes and design variables wherever possible.
+
+Do not introduce an entirely different design language.
+
+The page should:
+- Look professional and polished.
+- Have consistent spacing.
+- Use readable typography.
+- Have properly aligned form elements.
+- Include clear hover and focus states.
+- Work on desktop, tablet, and mobile.
+- Avoid unnecessary visual clutter.
+
+## 5. Navigation Integration
+
+Add a Contact Us link to my existing website navigation.
+
+Requirements:
+- Preserve every existing navigation link.
+- Do not change the existing navigation functionality.
+- Make sure the new link works on desktop and mobile.
+- Ensure the Contact Us page uses the same navigation structure as my other pages.
+- Verify that users can navigate back to the rest of the website.
+
+## 6. File Organization
+
+Keep my existing project structure intact.
+
+Create only the additional files necessary for the Contact Us page.
+
+For example, if appropriate for my current architecture:
+
+- `contact.html`
+- `contact.css`
+- `contact.js`
+
+These are examples, not mandatory filenames. Follow my existing naming conventions and framework.
+
+Do not create unnecessary scripts or duplicate existing functionality.
+
+If shared CSS or JavaScript already handles something, reuse it.
+
+## 7. Testing
+
+After implementing the page, verify:
+
+1. The Contact Us page loads correctly.
+2. Existing website pages still work.
+3. Navigation links work.
+4. The contact form accepts valid input.
+5. Empty fields are rejected.
+6. Invalid email addresses are rejected.
+7. The submit button behaves correctly.
+8. Success and error messages display appropriately.
+9. The layout works on desktop.
+10. The layout works on mobile.
+11. Existing CSS and JavaScript functionality remains intact.
+12. No unnecessary console errors are introduced.
+
+## 8. Final Report
+
+When finished, provide:
+
+- All newly created files.
+- All existing files modified.
+- A brief explanation of each modification.
+- Any remaining configuration required.
+- Whether the contact form actually sends messages or is currently frontend-only.
+- Any issues discovered during testing.
+
+**FINAL INSTRUCTION:**
+
+Preserve my entire existing website.
+
+I only want you to add a Contact Us page and integrate it into my existing website. Do not remove, replace, reorganize, or simplify my existing files or features.
+
+If something already exists and works, keep it. Only add what is necessary.)
+
+18. Create the contact us page

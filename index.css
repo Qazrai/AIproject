@@ -109,6 +109,19 @@ textarea:focus-visible,
     letter-spacing: -0.03em;
 }
 
+.topbar-inner > .contact-nav-link {
+    margin-left: auto;
+    margin-right: 18px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.topbar-inner > .contact-nav-link:hover {
+    color: var(--accent-dark);
+}
+
 .profile-menu-wrap {
     position: relative;
 }
@@ -943,6 +956,11 @@ textarea:focus-visible,
     .profile-trigger {
         gap: 7px;
         padding-right: 5px;
+    }
+
+    .topbar-inner > .contact-nav-link {
+        margin-right: 10px;
+        font-size: 12px;
     }
 
     .profile-name {
