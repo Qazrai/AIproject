@@ -34,39 +34,57 @@
     </header>
 
     <main class="content-shell">
-        <section class="future-feature-box card" id="future-feature-box" aria-labelledby="ai-image-edit-title">
+        <section class="krea-editor card" id="krea-image-editor" aria-labelledby="krea-editor-title">
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">CREATIVE TOOLS</p>
-                    <h2 id="ai-image-edit-title">AI Image Editing</h2>
+                    <p class="eyebrow">HUGGING FACE SPACE</p>
+                    <h2 id="krea-editor-title">AI Image Editing</h2>
                 </div>
             </div>
 
-            <div class="ai-edit-content">
-                <label class="ai-edit-upload" id="ai-edit-upload" for="ai-image-input">
-                    <span>Choose an image from your device</span>
-                    <input id="ai-image-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
+            <div class="krea-editor-content">
+                <label class="krea-upload" id="krea-upload" for="krea-image-input">
+                    <span class="krea-upload-title">Choose or drop an image to edit</span>
+                    <span class="krea-upload-hint">PNG, JPG, JPEG, or WEBP · Up to 5 MB</span>
+                    <input id="krea-image-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
                 </label>
 
-                <div class="ai-edit-selected" id="ai-edit-selected" hidden>
-                    <div class="ai-edit-preview">
-                        <img id="ai-image-preview" alt="Selected image preview">
-                    </div>
-                    <div class="ai-edit-image-actions">
-                        <span class="ai-edit-file-name" id="ai-image-file-name"></span>
-                        <button class="ai-edit-action" id="ai-image-replace" type="button">Replace image</button>
-                        <button class="ai-edit-action ai-edit-remove" id="ai-image-remove" type="button">Remove image</button>
-                    </div>
+                <div class="krea-image-actions" id="krea-image-actions" hidden>
+                    <span class="krea-file-name" id="krea-file-name"></span>
+                    <button class="krea-action" id="krea-image-replace" type="button">Replace original</button>
+                    <button class="krea-action krea-remove" id="krea-image-remove" type="button">Remove</button>
                 </div>
 
-                <label class="ai-edit-label" for="ai-edit-instructions">Prompt</label>
-                <textarea class="ai-edit-instructions" id="ai-edit-instructions" rows="5" placeholder="What would you like the AI to analyze about this image?"></textarea>
-                <button class="primary-button ai-analysis-button" id="ai-analyze-button" type="button" disabled>Analyze Image</button>
-                <p class="ai-analysis-status" id="ai-analysis-status" role="status" aria-live="polite" hidden></p>
-                <section class="ai-analysis-result" id="ai-analysis-result" aria-labelledby="ai-analysis-result-title" hidden>
-                    <h3 id="ai-analysis-result-title">AI response</h3>
-                    <p id="ai-analysis-response"></p>
-                </section>
+                <label class="krea-prompt-label" for="krea-edit-prompt">Editing instructions</label>
+                <textarea class="krea-prompt" id="krea-edit-prompt" rows="5" maxlength="2000" placeholder="Describe the edit you want, such as changing the background to a beach, adjusting the lighting to sunset, or making the image look cinematic."></textarea>
+
+                <div class="krea-controls">
+                    <button class="primary-button krea-generate" id="krea-generate" type="button" disabled>Generate edited image</button>
+                    <button class="krea-action" id="krea-reset" type="button">Reset editor</button>
+                </div>
+
+                <div class="krea-loading" id="krea-loading" role="status" aria-live="polite" hidden>
+                    <span class="krea-spinner" aria-hidden="true"></span>
+                    <span>AI is editing your image. This may take a few minutes.</span>
+                </div>
+                <p class="krea-status" id="krea-status" role="status" aria-live="polite" hidden></p>
+
+                <div class="krea-comparison" id="krea-comparison" hidden>
+                    <figure class="krea-image-panel">
+                        <figcaption>ORIGINAL</figcaption>
+                        <div class="krea-image-frame">
+                            <img id="krea-original-preview" alt="Original image selected for editing">
+                        </div>
+                    </figure>
+                    <figure class="krea-image-panel">
+                        <figcaption>AI EDITED</figcaption>
+                        <div class="krea-image-frame">
+                            <p class="krea-result-placeholder" id="krea-result-placeholder">Your edited image will appear here.</p>
+                            <img id="krea-edited-preview" alt="AI edited result" hidden>
+                        </div>
+                    </figure>
+                </div>
+                <button class="krea-action krea-download" id="krea-download" type="button" disabled>Download edited image</button>
             </div>
         </section>
 

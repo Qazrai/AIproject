@@ -1,44 +1,21 @@
 import "dotenv/config";
 import express from "express";
-import OpenAI from "openai";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const app = express();
 const projectDirectory = path.dirname(fileURLToPath(import.meta.url));
 const port = readInteger(process.env.PORT, 3000, 1, 65535);
-const baseURL = (process.env.UNSLOTH_BASE_URL || "http://127.0.0.1:8888/v1").trim();
-const apiKey = (process.env.UNSLOTH_API_KEY || "").trim();
-const model = (process.env.UNSLOTH_MODEL || "").trim();
-const timeoutMs = readInteger(process.env.UNSLOTH_REQUEST_TIMEOUT_MS, 120000, 1000, 600000);
-const maxImageBytes = readInteger(process.env.UNSLOTH_MAX_IMAGE_BYTES, 5 * 1024 * 1024, 1, 25 * 1024 * 1024);
-const temperature = readNumber(process.env.UNSLOTH_TEMPERATURE, 0.6, 0, 2);
-const topP = readNumber(process.env.UNSLOTH_TOP_P, 0.95, 0, 1);
-const presencePenalty = readNumber(process.env.UNSLOTH_PRESENCE_PENALTY, 1.5, -2, 2);
-const topK = readInteger(process.env.UNSLOTH_TOP_K, 20, 0, 1000);
-const minP = readNumber(process.env.UNSLOTH_MIN_P, 0, 0, 1);
-const repetitionPenalty = readNumber(process.env.UNSLOTH_REPETITION_PENALTY, 1, 0, 10);
-const visionSupported = process.env.UNSLOTH_MODEL_SUPPORTS_VISION?.trim().toLowerCase() === "true";
-const openai = apiKey ? new OpenAI({ baseURL, apiKey, timeout: timeoutMs, maxRetries: 0 }) : null;
+const maxImageBytes = readInteger(process.env.HF_MAX_IMAGE_BYTES, 5 * 1024 * 1024, 1, 25 * 1024 * 1024);
+const imageEditTimeoutMs = readInteger(process.env.HF_SPACE_TIMEOUT_MS, 600000, 10000, 900000);
+const imageEditSpaceUrl = "https://waitinghere-krea2t-revamped.hf.space";
 
 function readInteger(value, fallback, minimum, maximum) {
     const parsed = Number.parseInt(value, 10);
     return Number.isInteger(parsed) && parsed >= minimum && parsed <= maximum ? parsed : fallback;
 }
 
-function readNumber(value, fallback, minimum, maximum) {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) && parsed >= minimum && parsed <= maximum ? parsed : fallback;
-}
-
-function getMissingConfiguration() {
-    const missing = [];
-    if (!apiKey) missing.push("UNSLOTH_API_KEY");
-    if (!model || model.startsWith("replace_with_")) missing.push("UNSLOTH_MODEL");
-    return missing;
-}
-
-function validateImageDataUrl(value) {
+function validateImageDataUrl(value, maximumBytes = maxImageBytes) {
     if (typeof value !== "string") return { error: "Select a PNG, JPG, JPEG, or WEBP image first." };
 
     const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/i.exec(value);
@@ -50,8 +27,8 @@ function validateImageDataUrl(value) {
     if (!image.length || image.toString("base64") !== base64) {
         return { error: "The selected image could not be decoded. Please choose it again." };
     }
-    if (image.length > maxImageBytes) {
-        return { error: `The image exceeds the ${formatMegabytes(maxImageBytes)} size limit.` };
+    if (image.length > maximumBytes) {
+        return { error: `The image exceeds the ${formatMegabytes(maximumBytes)} size limit.` };
     }
 
     const isPng = mimeType === "image/png"
@@ -74,65 +51,54 @@ function formatMegabytes(bytes) {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function apiErrorMessage(error) {
-    if (error?.status === 400 && /no model loaded/i.test(error.message || "")) {
-        return "The model is available but not loaded. Load it in Unsloth Studio, or enable Model auto-switch under Settings > API, then try again.";
-    }
-    if (error?.status === 401 || error?.status === 403) {
-        return "Unsloth rejected UNSLOTH_API_KEY. Check the key in your server .env file.";
-    }
-    if (error?.status === 404) {
-        return `Unsloth could not find model "${model}". Check UNSLOTH_MODEL and the server's loaded models.`;
-    }
-    if (error?.status === 400) {
-        return `Unsloth rejected the image request. Confirm that "${model}" supports vision and accepts the configured sampling parameters. Details: ${error.message}`;
-    }
-    if (error?.name === "APIConnectionTimeoutError" || error?.code === "ETIMEDOUT") {
-        return "The Unsloth request timed out. Try a smaller image or increase UNSLOTH_REQUEST_TIMEOUT_MS.";
-    }
-    if (error?.name === "APIConnectionError") {
-        return `Cannot connect to Unsloth at ${baseURL}. Make sure the local model server is running.`;
-    }
-    return "The Unsloth model request failed. Check the server log and model configuration.";
-}
-
 app.disable("x-powered-by");
 app.use(express.json({ limit: `${Math.ceil(maxImageBytes * 4 / 3) + 64 * 1024}b` }));
 
-app.get("/api/config", async (_request, response) => {
-    const missing = getMissingConfiguration();
-    if (missing.length) {
-        response.status(503).json({ error: `Configure ${missing.join(" and ")} in your server .env file, then restart the backend.` });
-        return;
-    }
+function imageEditSpaceError(status) {
+    if (status === 401 || status === 403) return "The image editing Space denied this request. Check that its public API is available.";
+    if (status === 404) return "The image editing API endpoint was not found. Check the Hugging Face Space status.";
+    if (status === 402) return "The image editing Space requires additional usage credits or its allowance has been reached.";
+    if (status === 429) return "The image editing Space is busy or its usage limit was reached. Wait a little and try again.";
+    if (status === 503) return "The image editing Space is starting or temporarily unavailable. Try again shortly.";
+    if (status === 413) return "The image was too large for the Hugging Face Space to accept.";
+    if (status === 400) return "The image editing Space rejected the image or prompt. Check them and try again.";
+    return `The image editing Space returned HTTP ${status}. Try again later.`;
+}
 
-    try {
-        const models = await openai.models.list();
-        const modelAvailable = models.data.some((availableModel) => availableModel.id === model);
-        response.json({ model, modelAvailable, visionSupported, maxImageBytes, timeoutMs });
-    } catch (error) {
-        response.status(502).json({ error: apiErrorMessage(error) });
+function parseSpaceEventStream(eventStream) {
+    let lastResult = null;
+    for (const block of eventStream.split(/\r?\n\r?\n/)) {
+        const lines = block.split(/\r?\n/);
+        const eventName = lines.find((line) => line.startsWith("event:"))?.slice(6).trim();
+        const data = lines.filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trim()).join("\n");
+        if (!data || data === "null") continue;
+        if (eventName === "error" || eventName === "exception") {
+            throw new Error("The image editing Space could not process this request.");
+        }
+        try {
+            const parsed = JSON.parse(data);
+            if (parsed && typeof parsed === "object" && Array.isArray(parsed.images)) {
+                lastResult = parsed;
+            } else if (eventName === "complete" || eventName === "done") {
+                lastResult = parsed;
+            }
+        } catch {
+            if (eventName === "error" || eventName === "exception") {
+                throw new Error("The image editing Space could not process this request.");
+            }
+        }
     }
-});
+    return lastResult;
+}
 
-app.post("/api/analyze-image", async (request, response) => {
-    const missing = getMissingConfiguration();
-    if (missing.length) {
-        response.status(503).json({ error: `Configure ${missing.join(" and ")} in your server .env file, then restart the backend.` });
-        return;
-    }
-    if (!visionSupported) {
-        response.status(503).json({ error: `Vision support is not confirmed for "${model}". Verify the model supports image inputs, then set UNSLOTH_MODEL_SUPPORTS_VISION=true in .env.` });
-        return;
-    }
-
+app.post("/api/edit-image", async (request, response) => {
     const prompt = typeof request.body?.prompt === "string" ? request.body.prompt.trim() : "";
     if (!prompt) {
-        response.status(400).json({ error: "Enter a prompt describing what you want the AI to analyze." });
+        response.status(400).json({ error: "Enter editing instructions before generating an image." });
         return;
     }
-    if (prompt.length > 10000) {
-        response.status(400).json({ error: "Keep the prompt under 10,000 characters." });
+    if (prompt.length > 2000) {
+        response.status(400).json({ error: "Keep editing instructions under 2,000 characters." });
         return;
     }
 
@@ -142,41 +108,73 @@ app.post("/api/analyze-image", async (request, response) => {
         return;
     }
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), imageEditTimeoutMs);
     try {
-        const completion = await openai.chat.completions.create({
-            model,
-            messages: [{
-                role: "user",
-                content: [
-                    { type: "text", text: prompt },
-                    { type: "image_url", image_url: { url: image.dataUrl } }
-                ]
-            }],
-            temperature,
-            top_p: topP,
-            presence_penalty: presencePenalty,
-            top_k: topK,
-            min_p: minP,
-            repetition_penalty: repetitionPenalty
+        const submission = await fetch(`${imageEditSpaceUrl}/gradio_api/call/v2/generate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                payload: {
+                    mode: "edit",
+                    prompt,
+                    edit_prompt: prompt,
+                    primary_image: image.dataUrl,
+                    second_image: null
+                }
+            }),
+            signal: controller.signal
         });
-
-        const content = completion.choices?.[0]?.message?.content;
-        const answer = typeof content === "string"
-            ? content.trim()
-            : Array.isArray(content)
-                ? content.filter((block) => block?.type === "text" && typeof block.text === "string")
-                    .map((block) => block.text.trim()).filter(Boolean).join("\n")
-                : "";
-
-        if (!answer) {
-            response.status(502).json({ error: "Unsloth returned an empty response. Check the model's vision and chat-completions support." });
+        if (!submission.ok) {
+            response.status(submission.status === 413 ? 413 : submission.status === 400 ? 400 : submission.status === 429 ? 429 : submission.status === 503 ? 503 : 502)
+                .json({ error: imageEditSpaceError(submission.status) });
             return;
         }
 
-        response.json({ response: answer });
+        const submitted = await submission.json();
+        const eventId = typeof submitted?.event_id === "string" ? submitted.event_id : "";
+        if (!eventId) {
+            response.status(502).json({ error: "The image editing Space returned an invalid job response." });
+            return;
+        }
+
+        const events = await fetch(`${imageEditSpaceUrl}/gradio_api/call/generate/${encodeURIComponent(eventId)}`, {
+            headers: { Accept: "text/event-stream" },
+            signal: controller.signal
+        });
+        if (!events.ok) {
+            response.status(events.status === 429 ? 429 : events.status === 503 ? 503 : 502)
+                .json({ error: imageEditSpaceError(events.status) });
+            return;
+        }
+
+        const result = parseSpaceEventStream(await events.text());
+        const generatedImage = result?.images?.find((item) => typeof item === "string" && /^data:image\/(?:png|jpeg|webp);base64,/i.test(item));
+        if (!generatedImage) {
+            response.status(502).json({ error: "The image editing Space completed without returning an image." });
+            return;
+        }
+
+        const generatedImageValidation = validateImageDataUrl(generatedImage, 25 * 1024 * 1024);
+        if (generatedImageValidation.error) {
+            response.status(502).json({ error: "The image editing Space returned an invalid image." });
+            return;
+        }
+        response.json({ imageDataUrl: generatedImageValidation.dataUrl });
     } catch (error) {
-        console.error("Unsloth request failed:", error?.status || error?.code || error?.name || "unknown error");
-        response.status(error?.status === 400 ? 400 : 502).json({ error: apiErrorMessage(error) });
+        if (error?.name === "AbortError") {
+            response.status(504).json({ error: "Image editing took too long. Try again with a smaller image." });
+        } else if (error instanceof TypeError) {
+            console.error("Image editing Space connection failed:", error?.code || error?.name || "network error");
+            response.status(502).json({ error: "Could not connect to the Hugging Face image editing Space. Try again shortly." });
+        } else if (error?.message === "The image editing Space could not process this request.") {
+            response.status(502).json({ error: error.message });
+        } else {
+            console.error("Image editing Space request failed:", error?.status || error?.code || error?.name || "unknown error");
+            response.status(502).json({ error: "The image editing request failed. Your original image and prompt are still available." });
+        }
+    } finally {
+        clearTimeout(timeout);
     }
 });
 
@@ -189,15 +187,12 @@ app.use((error, _request, response, _next) => {
         response.status(400).json({ error: "The request body must contain valid JSON." });
         return;
     }
-    console.error("Local analyzer server error:", error?.message || "unknown error");
-    response.status(500).json({ error: "The local analyzer server encountered an error." });
+    console.error("Local website server error:", error?.message || "unknown error");
+    response.status(500).json({ error: "The local website server encountered an error." });
 });
 
 app.use(express.static(projectDirectory, { dotfiles: "ignore", index: "index.html" }));
 
 app.listen(port, "127.0.0.1", () => {
     console.log(`AIproject local site and API: http://localhost:${port}`);
-    if (getMissingConfiguration().length) {
-        console.warn(`Missing configuration: ${getMissingConfiguration().join(", ")}. Copy .env.example to .env and update the values.`);
-    }
 });
