@@ -30,18 +30,22 @@ const uploadProgress = document.querySelector("#upload-progress");
 const uploadProgressText = document.querySelector("#upload-progress-text");
 const uploadProgressPercent = document.querySelector("#upload-progress-percent");
 const uploadProgressBar = document.querySelector("#upload-progress-bar");
-const aiImageInput = document.querySelector("#ai-image-input");
-const aiEditUpload = document.querySelector("#ai-edit-upload");
-const aiEditSelected = document.querySelector("#ai-edit-selected");
-const aiImagePreview = document.querySelector("#ai-image-preview");
-const aiImageFileName = document.querySelector("#ai-image-file-name");
-const aiImageReplaceButton = document.querySelector("#ai-image-replace");
-const aiImageRemoveButton = document.querySelector("#ai-image-remove");
-const aiEditInstructions = document.querySelector("#ai-edit-instructions");
-const aiAnalyzeButton = document.querySelector("#ai-analyze-button");
-const aiAnalysisStatus = document.querySelector("#ai-analysis-status");
-const aiAnalysisResult = document.querySelector("#ai-analysis-result");
-const aiAnalysisResponse = document.querySelector("#ai-analysis-response");
+const kreaImageInput = document.querySelector("#krea-image-input");
+const kreaUpload = document.querySelector("#krea-upload");
+const kreaImageActions = document.querySelector("#krea-image-actions");
+const kreaFileName = document.querySelector("#krea-file-name");
+const kreaImageReplaceButton = document.querySelector("#krea-image-replace");
+const kreaImageRemoveButton = document.querySelector("#krea-image-remove");
+const kreaEditPrompt = document.querySelector("#krea-edit-prompt");
+const kreaGenerateButton = document.querySelector("#krea-generate");
+const kreaResetButton = document.querySelector("#krea-reset");
+const kreaDownloadButton = document.querySelector("#krea-download");
+const kreaLoading = document.querySelector("#krea-loading");
+const kreaStatus = document.querySelector("#krea-status");
+const kreaComparison = document.querySelector("#krea-comparison");
+const kreaOriginalPreview = document.querySelector("#krea-original-preview");
+const kreaEditedPreview = document.querySelector("#krea-edited-preview");
+const kreaResultPlaceholder = document.querySelector("#krea-result-placeholder");
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES_BY_EXTENSION = {
     jpg: "image/jpeg",
@@ -50,10 +54,10 @@ const IMAGE_TYPES_BY_EXTENSION = {
     webp: "image/webp"
 };
 let previewUrl = null;
-let aiPreviewUrl = null;
-let aiSelectedFile = null;
-let isAnalyzingImage = false;
-let analyzerConfig = null;
+let kreaSelectedFile = null;
+let kreaPreviewUrl = null;
+let kreaEditedDataUrl = null;
+let isGeneratingKreaImage = false;
 let noticeTimer;
 let currentUsername = "Community Member";
 let currentProfilePicture = profilePicture.src;
@@ -438,21 +442,6 @@ imageInput.addEventListener("change", async () => {
 
 document.querySelector("#remove-image").addEventListener("click", clearImageSelection);
 
-function clearAiImageSelection() {
-    if (aiPreviewUrl) URL.revokeObjectURL(aiPreviewUrl);
-    aiPreviewUrl = null;
-    aiSelectedFile = null;
-    aiImageInput.value = "";
-    aiImagePreview.removeAttribute("src");
-    aiImageFileName.textContent = "";
-    aiEditSelected.hidden = true;
-    aiEditUpload.hidden = false;
-    aiAnalysisResponse.textContent = "";
-    aiAnalysisResult.hidden = true;
-    setAiAnalysisStatus("");
-    updateAiAnalyzeButton();
-}
-
 function getAiImageType(file) {
     const extension = file.name.split(".").pop()?.toLowerCase();
     const typeByExtension = {
@@ -467,59 +456,6 @@ function getAiImageType(file) {
     if (!supportedTypes.includes(imageType) || (file.type && file.type !== imageType)) return null;
     return imageType;
 }
-
-function setAiAnalysisStatus(message, state = "") {
-    aiAnalysisStatus.textContent = message;
-    aiAnalysisStatus.hidden = !message;
-    if (state) aiAnalysisStatus.dataset.state = state;
-    else delete aiAnalysisStatus.dataset.state;
-}
-
-function updateAiAnalyzeButton() {
-    aiAnalyzeButton.disabled = isAnalyzingImage
-        || !analyzerConfig
-        || !analyzerConfig.modelAvailable
-        || !analyzerConfig.visionSupported
-        || !aiSelectedFile
-        || !getAiImageType(aiSelectedFile)
-        || aiSelectedFile.size > (analyzerConfig?.maxImageBytes || MAX_IMAGE_BYTES)
-        || !aiEditInstructions.value.trim();
-}
-
-aiImageInput.addEventListener("change", () => {
-    const file = aiImageInput.files[0];
-    if (!file) return;
-
-    if (!getAiImageType(file)) {
-        clearAiImageSelection();
-        setAiAnalysisStatus("Choose a PNG, JPG, JPEG, or WEBP image.", "error");
-        return;
-    }
-    if (file.size > (analyzerConfig?.maxImageBytes || MAX_IMAGE_BYTES)) {
-        clearAiImageSelection();
-        setAiAnalysisStatus(`Choose an image smaller than ${formatFileSize(analyzerConfig?.maxImageBytes || MAX_IMAGE_BYTES)}.`, "error");
-        return;
-    }
-
-    if (aiPreviewUrl) URL.revokeObjectURL(aiPreviewUrl);
-    aiPreviewUrl = URL.createObjectURL(file);
-    aiSelectedFile = file;
-    aiImagePreview.src = aiPreviewUrl;
-    aiImageFileName.textContent = file.name;
-    aiEditUpload.hidden = true;
-    aiEditSelected.hidden = false;
-    aiAnalysisResponse.textContent = "";
-    aiAnalysisResult.hidden = true;
-    setAiAnalysisStatus("");
-    updateAiAnalyzeButton();
-});
-
-aiImageReplaceButton.addEventListener("click", () => {
-    aiImageInput.value = "";
-    aiImageInput.click();
-});
-
-aiImageRemoveButton.addEventListener("click", clearAiImageSelection);
 
 function readImageAsDataUrl(file) {
     return new Promise((resolve, reject) => {
@@ -547,82 +483,152 @@ function formatFileSize(bytes) {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-async function loadAnalyzerConfig() {
-    try {
-        const response = await fetch("/api/config");
-        if (!response.ok) {
-            const isJson = response.headers.get("content-type")?.includes("application/json");
-            const errorBody = isJson ? await response.json() : null;
-            throw new Error(errorBody?.error || (response.status === 404
-                ? "The local analyzer backend was not found. Start the site with npm start and refresh."
-                : `Backend returned HTTP ${response.status}.`));
-        }
-        const config = await response.json();
-        analyzerConfig = config;
-
-        if (!config.modelAvailable) {
-            setAiAnalysisStatus(`The configured model "${config.model}" is not available on the Unsloth server. Check UNSLOTH_MODEL.`, "error");
-        } else if (!config.visionSupported) {
-            setAiAnalysisStatus(`Vision support is not confirmed for "${config.model}". Verify the model supports images, then set UNSLOTH_MODEL_SUPPORTS_VISION=true in the server .env file.`, "error");
-        } else {
-            setAiAnalysisStatus(`Found vision model ${config.model}. Maximum image size: ${formatFileSize(config.maxImageBytes)}.`);
-        }
-    } catch (error) {
-        setAiAnalysisStatus(error instanceof TypeError
-            ? "Cannot reach the local analyzer backend. Start it with npm start and refresh this page."
-            : error.message || "Could not load analyzer configuration.", "error");
-    } finally {
-        updateAiAnalyzeButton();
-    }
+function setKreaStatus(message, state = "") {
+    kreaStatus.textContent = message;
+    kreaStatus.hidden = !message;
+    if (state) kreaStatus.dataset.state = state;
+    else delete kreaStatus.dataset.state;
 }
 
-loadAnalyzerConfig();
+function updateKreaGenerateButton() {
+    kreaGenerateButton.disabled = isGeneratingKreaImage || !kreaSelectedFile || !kreaEditPrompt.value.trim();
+    kreaImageInput.disabled = isGeneratingKreaImage;
+    kreaImageReplaceButton.disabled = isGeneratingKreaImage;
+    kreaImageRemoveButton.disabled = isGeneratingKreaImage;
+    kreaEditPrompt.disabled = isGeneratingKreaImage;
+    kreaResetButton.disabled = isGeneratingKreaImage;
+    kreaLoading.hidden = !isGeneratingKreaImage;
+}
 
-aiEditInstructions.addEventListener("input", updateAiAnalyzeButton);
+function clearKreaEditedImage() {
+    kreaEditedDataUrl = null;
+    kreaEditedPreview.removeAttribute("src");
+    kreaEditedPreview.hidden = true;
+    kreaResultPlaceholder.hidden = false;
+    kreaDownloadButton.disabled = true;
+}
 
-aiAnalyzeButton.addEventListener("click", async () => {
-    if (isAnalyzingImage) return;
-
-    const file = aiSelectedFile;
-    const prompt = aiEditInstructions.value.trim();
+async function selectKreaImage(file) {
+    if (isGeneratingKreaImage) return;
     if (!file || !getAiImageType(file)) {
-        setAiAnalysisStatus("Choose a PNG, JPG, JPEG, or WEBP image before submitting.", "error");
-        updateAiAnalyzeButton();
+        kreaImageInput.value = "";
+        setKreaStatus("Choose a PNG, JPG, JPEG, or WEBP image.", "error");
         return;
     }
-    if (!analyzerConfig || !analyzerConfig.modelAvailable || !analyzerConfig.visionSupported) {
-        setAiAnalysisStatus("The local analyzer is not configured for an available vision model. Check the backend status and .env settings.", "error");
-        updateAiAnalyzeButton();
+    if (file.size > MAX_IMAGE_BYTES) {
+        kreaImageInput.value = "";
+        setKreaStatus(`Choose an image smaller than ${formatFileSize(MAX_IMAGE_BYTES)}.`, "error");
         return;
     }
-    if (file.size > analyzerConfig.maxImageBytes) {
-        setAiAnalysisStatus(`This image exceeds the ${formatFileSize(analyzerConfig.maxImageBytes)} limit.`, "error");
-        updateAiAnalyzeButton();
+    if (!(await isDecodableImage(file))) {
+        kreaImageInput.value = "";
+        setKreaStatus("That file could not be read as a valid image.", "error");
+        return;
+    }
+
+    if (kreaPreviewUrl) URL.revokeObjectURL(kreaPreviewUrl);
+    kreaPreviewUrl = URL.createObjectURL(file);
+    kreaSelectedFile = file;
+    kreaOriginalPreview.src = kreaPreviewUrl;
+    kreaFileName.textContent = file.name;
+    kreaUpload.hidden = true;
+    kreaImageActions.hidden = false;
+    kreaComparison.hidden = false;
+    clearKreaEditedImage();
+    setKreaStatus("");
+    updateKreaGenerateButton();
+}
+
+function removeKreaImage() {
+    if (isGeneratingKreaImage) return;
+    if (kreaPreviewUrl) URL.revokeObjectURL(kreaPreviewUrl);
+    kreaPreviewUrl = null;
+    kreaSelectedFile = null;
+    kreaImageInput.value = "";
+    kreaOriginalPreview.removeAttribute("src");
+    kreaFileName.textContent = "";
+    kreaUpload.hidden = false;
+    kreaImageActions.hidden = true;
+    kreaComparison.hidden = true;
+    clearKreaEditedImage();
+    setKreaStatus("");
+    updateKreaGenerateButton();
+}
+
+kreaImageInput.addEventListener("change", () => {
+    const file = kreaImageInput.files[0];
+    if (file) void selectKreaImage(file);
+});
+
+kreaImageReplaceButton.addEventListener("click", () => {
+    if (isGeneratingKreaImage) return;
+    kreaImageInput.value = "";
+    kreaImageInput.click();
+});
+
+kreaImageRemoveButton.addEventListener("click", removeKreaImage);
+kreaEditPrompt.addEventListener("input", updateKreaGenerateButton);
+
+for (const eventName of ["dragenter", "dragover"]) {
+    kreaUpload.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        if (!isGeneratingKreaImage) kreaUpload.dataset.dragging = "true";
+    });
+}
+
+for (const eventName of ["dragleave", "drop"]) {
+    kreaUpload.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        delete kreaUpload.dataset.dragging;
+        if (eventName === "drop" && !isGeneratingKreaImage) {
+            void selectKreaImage(event.dataTransfer?.files?.[0]);
+        }
+    });
+}
+
+kreaResetButton.addEventListener("click", () => {
+    if (isGeneratingKreaImage) return;
+    removeKreaImage();
+    kreaEditPrompt.value = "";
+    setKreaStatus("");
+    updateKreaGenerateButton();
+});
+
+kreaDownloadButton.addEventListener("click", () => {
+    if (!kreaEditedDataUrl) return;
+    const mime = /^data:(image\/(?:png|jpeg|webp));base64,/i.exec(kreaEditedDataUrl)?.[1]?.toLowerCase();
+    const extension = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+    const download = document.createElement("a");
+    download.href = kreaEditedDataUrl;
+    download.download = `ai-edited-image.${extension}`;
+    document.body.append(download);
+    download.click();
+    download.remove();
+});
+
+kreaGenerateButton.addEventListener("click", async () => {
+    if (isGeneratingKreaImage) return;
+    const file = kreaSelectedFile;
+    const prompt = kreaEditPrompt.value.trim();
+    if (!file) {
+        setKreaStatus("Choose an image before generating an edit.", "error");
         return;
     }
     if (!prompt) {
-        setAiAnalysisStatus("Enter a prompt describing what you want the AI to analyze.", "error");
-        aiEditInstructions.focus();
-        updateAiAnalyzeButton();
+        setKreaStatus("Enter editing instructions before generating an image.", "error");
+        kreaEditPrompt.focus();
         return;
     }
 
-    isAnalyzingImage = true;
-    updateAiAnalyzeButton();
-    aiImageInput.disabled = true;
-    aiImageReplaceButton.disabled = true;
-    aiImageRemoveButton.disabled = true;
-    aiEditInstructions.disabled = true;
-    aiAnalyzeButton.setAttribute("aria-busy", "true");
-    aiAnalyzeButton.textContent = "Analyzing...";
-    setAiAnalysisStatus(`Analyzing your image with ${analyzerConfig.model}...`);
-
+    isGeneratingKreaImage = true;
+    setKreaStatus("");
+    updateKreaGenerateButton();
     let timeoutId;
     try {
         const imageDataUrl = await readImageAsDataUrl(file);
         const controller = new AbortController();
-        timeoutId = window.setTimeout(() => controller.abort(), analyzerConfig.timeoutMs);
-        const response = await fetch("/api/analyze-image", {
+        timeoutId = window.setTimeout(() => controller.abort(), 600000);
+        const response = await fetch("/api/edit-image", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ prompt, imageDataUrl }),
@@ -633,39 +639,38 @@ aiAnalyzeButton.addEventListener("click", async () => {
         try {
             result = await response.json();
         } catch {
-            throw new Error("The local analyzer returned an invalid response. Please try again.");
+            throw new Error(response.status === 404
+                ? "The image editing backend is not available on this hosting site. Start the local server with npm start, or configure a production backend."
+                : "The image editor returned an invalid response. Please try again.");
         }
-
         if (!response.ok) {
-            throw new Error(typeof result.error === "string" ? result.error : `The local analyzer returned HTTP ${response.status}.`);
+            throw new Error(response.status === 404
+                ? "The image editing backend is not available on this hosting site. Start the local server with npm start, or configure a production backend."
+                : typeof result.error === "string" ? result.error : `The image editor returned HTTP ${response.status}.`);
         }
 
-        const answer = result?.response;
-        if (typeof answer !== "string" || !answer.trim()) {
-            throw new Error("The analyzer returned no response text.");
+        const image = result?.imageDataUrl;
+        if (typeof image !== "string" || !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(image)) {
+            throw new Error("The image editor did not return a valid image.");
         }
-
-        aiAnalysisResponse.textContent = answer.trim();
-        aiAnalysisResult.hidden = false;
-        setAiAnalysisStatus("Analysis complete.", "success");
+        kreaEditedDataUrl = image;
+        kreaEditedPreview.src = image;
+        kreaEditedPreview.hidden = false;
+        kreaResultPlaceholder.hidden = true;
+        kreaDownloadButton.disabled = false;
+        setKreaStatus("Your edited image is ready.", "success");
     } catch (error) {
         if (error.name === "AbortError") {
-            setAiAnalysisStatus("The request timed out. Try again with a smaller image or shorter prompt.", "error");
+            setKreaStatus("Image editing timed out. Keep your image and prompt, then try again.", "error");
         } else if (error instanceof TypeError) {
-            setAiAnalysisStatus("Could not reach the local analyzer backend. Make sure it is running and try again.", "error");
+            setKreaStatus("Could not reach the image editing backend. Start it with npm start and try again.", "error");
         } else {
-            setAiAnalysisStatus(error.message || "Image analysis failed. Check the local analyzer server and try again.", "error");
+            setKreaStatus(error.message || "Image editing failed. Your original image and instructions are still available.", "error");
         }
     } finally {
         window.clearTimeout(timeoutId);
-        isAnalyzingImage = false;
-        aiImageInput.disabled = false;
-        aiImageReplaceButton.disabled = false;
-        aiImageRemoveButton.disabled = false;
-        aiEditInstructions.disabled = false;
-        aiAnalyzeButton.removeAttribute("aria-busy");
-        aiAnalyzeButton.textContent = "Analyze Image";
-        updateAiAnalyzeButton();
+        isGeneratingKreaImage = false;
+        updateKreaGenerateButton();
     }
 });
 

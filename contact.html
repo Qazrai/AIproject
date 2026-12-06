@@ -3,9 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta name="description" content="Contact the Your Website team.">
+    <title>Contact Us | Your Website</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="contact.css">
+    <script src="contact.js" defer></script>
 </head>
 <body>
-    
+    <header class="topbar">
+        <nav class="topbar-inner" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="Your Website home">
+                <span class="brand-mark" aria-hidden="true">Y</span>
+                <span class="brand-name">Your Website</span>
+            </a>
+            <div class="contact-page-nav">
+                <a class="contact-nav-link" href="index.html">Home</a>
+                <span class="contact-nav-current" aria-current="page">Contact Us</span>
+            </div>
+        </nav>
+    </header>
+
+    <main class="contact-shell">
+        <header class="contact-intro">
+            <p class="eyebrow">WE’RE HERE TO HELP</p>
+            <h1>Contact Us</h1>
+            <p>Have a question or feedback? Send us a message and we’ll be glad to hear from you.</p>
+        </header>
+
+        <div class="contact-layout">
+            <aside class="contact-info card" aria-labelledby="contact-info-title">
+                <h2 id="contact-info-title">Get in touch</h2>
+                <p>Our contact details will be added here.</p>
+                <div class="contact-detail">
+                    <span class="contact-detail-label">Email</span>
+                    <span class="contact-detail-value">[Add your contact email]</span>
+                </div>
+                <div class="contact-detail">
+                    <span class="contact-detail-label">Social media</span>
+                    <span class="contact-detail-value">[Add social links, if applicable]</span>
+                </div>
+            </aside>
+
+            <section class="contact-form-card card" aria-labelledby="contact-form-title">
+                <h2 id="contact-form-title">Send a message</h2>
+                <form id="contact-form">
+                    <div class="contact-field">
+                        <label for="contact-name">Name</label>
+                        <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="120" required>
+                    </div>
+                    <div class="contact-field">
+                        <label for="contact-email">Email</label>
+                        <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+                    </div>
+                    <div class="contact-field">
+                        <label for="contact-subject">Subject</label>
+                        <input id="contact-subject" name="subject" type="text" maxlength="160" required>
+                    </div>
+                    <div class="contact-field">
+                        <label for="contact-message">Message</label>
+                        <textarea id="contact-message" name="message" rows="6" maxlength="5000" required></textarea>
+                    </div>
+                    <button class="primary-button contact-submit" id="contact-submit" type="submit">Submit message</button>
+                    <p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite" hidden></p>
+                </form>
+            </section>
+        </div>
+    </main>
 </body>
 </html>
