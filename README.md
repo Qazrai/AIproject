@@ -1,4 +1,23 @@
-# AIproject
+# AIproject: Artisan
+
+Gavin Zhao
+
+So pretty much I wanted to build an AI image editor along with a feed where everyone can post their images(that part is too hard for me to do currently so I skipped that) 
+
+The first prompt is what I used to generate my logo but it was also a prompt to generate my login page as well
+
+I have 20 prompts that I mainly relied on and used throughout my development process and yes I know this READ ME is about 2000 lines (mostly prompts)
+
+Usually whenever I ran into a bug, I would paste in the errors and if applicatable then I would insert the line. I would ask codex to read over every file, finding constricting paths and reorganize everything after. I ran into a problem where I tried to put my own local AI model instead of using hugging face and I screwed my entire project up with unnecessary code, afterwards I used hugging face space and so far it looks like it's working.
+
+The steps to running this project:
+
+Make an account
+Login
+Paste in an image
+Describe the edits you want to change (Has to be extremely specific)
+Gives you an output.
+
 
 
 (Prompt 1:
