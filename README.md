@@ -1665,3 +1665,91 @@ I only want you to add a Contact Us page and integrate it into my existing websi
 If something already exists and works, keep it. Only add what is necessary.)
 
 18. Create the contact us page
+
+(Prompt: 19
+# Task: Remove AI Image Analysis From index.html Without Affecting Anything Else
+
+I want you to carefully modify my existing `index.html` to completely remove the **AI Image Analysis** feature from my website.
+
+
+
+**IMPORTANT: Everything else on my website is already working. Do not rebuild, redesign, reorganize, or unnecessarily modify anything.**
+
+### 1. Remove AI Image Analysis
+
+- Identify the entire AI Image Analysis section of my website.
+- Remove its HTML elements, interface, buttons, input fields, image upload components, and related UI.
+- Remove any text, labels, headings, or navigation links that specifically belong to AI Image Analysis.
+- Remove the JavaScript functionality, event listeners, API calls, and related code that exclusively support AI Image Analysis.
+- Remove any CSS that exclusively belongs to the AI Image Analysis section, if applicable.
+
+### 2. KEEP AI Image Editor
+
+**DO NOT REMOVE OR MODIFY MY AI IMAGE EDITOR.**
+
+
+
+My AI Image Editor must remain completely intact, including:
+
+- Image uploading functionality.
+- Text prompts and editing instructions.
+- AI image generation and editing functionality.
+- Before-and-after image comparison.
+- Displaying the original image beside the generated image.
+- API connections and backend communication.
+- All existing buttons, controls, and functionality.
+
+Do not accidentally remove shared functions, variables, event listeners, API configurations, or dependencies that are also used by my AI Image Editor.
+
+### 3. KEEP EVERYTHING ELSE
+
+Preserve every other existing feature and section of my website, including:
+
+- Login and registration.
+- User authentication.
+- Firebase integration.
+- User profiles.
+- Image posting and uploading.
+- Posts and galleries.
+- Navigation and menus.
+- Existing layouts and styling.
+- All other website functionality.
+
+### 4. Strict Modification Rules
+
+- Work directly with my existing `index.html`.
+- Do not replace my entire HTML file with a newly generated version.
+- Do not rewrite working code just to make it cleaner.
+- Do not rename existing IDs, classes, variables, or functions unless absolutely necessary for removing AI Image Analysis.
+- Do not modify Firebase configurations, authentication logic, database connections, or storage functionality.
+- Do not change the website's appearance outside the removed AI Image Analysis section.
+- Do not remove shared CSS or JavaScript that other features depend on.
+- Do not introduce new dependencies or libraries.
+
+### 5. Verify Everything Afterward
+
+After making the changes:
+
+1. Review the modified `index.html` and confirm AI Image Analysis has been completely removed.
+2. Confirm AI Image Editor is still present and functional.
+3. Check that all remaining buttons, event listeners, and navigation links still work.
+4. Check for broken JavaScript references caused by removing AI Image Analysis.
+5. Ensure there are no unnecessary changes to unrelated sections.
+6. Confirm Firebase functionality and existing integrations remain untouched.
+
+### Final Requirement
+
+**ONLY REMOVE AI IMAGE ANALYSIS. KEEP AI IMAGE EDITOR AND EVERYTHING ELSE EXACTLY AS THEY ARE.**
+
+
+
+Before finishing, provide a brief summary of:
+
+- What AI Image Analysis code and elements were removed.
+- What files were modified.
+- What existing features were preserved.
+- Any issues you discovered during verification.
+
+If something is shared between AI Image Analysis and another feature, preserve the shared code and remove only the parts exclusive to AI Image Analysis.)
+
+19. Complete Revamp
