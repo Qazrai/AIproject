@@ -1753,3 +1753,88 @@ Before finishing, provide a brief summary of:
 If something is shared between AI Image Analysis and another feature, preserve the shared code and remove only the parts exclusive to AI Image Analysis.)
 
 19. Complete Revamp
+
+(Prompt: 20
+# Task: Verify AI Image Editor Hugging Face Connection
+
+I want you to inspect my existing website and double-check that my **AI Image Editor** is correctly connected to my Hugging Face Space:
+
+
+
+[https://huggingface.co/spaces/waitinghere/Krea2T-Revamped](https://huggingface.co/spaces/waitinghere/Krea2T-Revamped)
+
+### 1. Verify the Connection
+
+Inspect my existing code and verify that:
+
+- My AI Image Editor sends image editing requests to the correct Hugging Face Space.
+- The Space URL is exactly `https://huggingface.co/spaces/waitinghere/Krea2T-Revamped`.
+- The correct API endpoint and request format are being used.
+- Uploaded images are correctly sent to the Hugging Face Space.
+- My text prompts are correctly included in the requests.
+- The Space's generated or edited image is correctly received.
+- The returned image is properly displayed in my AI Image Editor.
+- Before-and-after image comparison continues to work.
+
+### 2. Check API Compatibility
+
+Inspect the Hugging Face Space and compare its actual API requirements with my implementation.
+
+
+
+Check:
+
+- Correct API endpoint.
+- Correct HTTP request method.
+- Required headers and authentication.
+- Correct image input format.
+- Correct prompt parameter.
+- Correct response format.
+- Error handling and loading states.
+- Whether the Space is accessible and running.
+
+Do not assume the API format. Verify it against the actual Hugging Face Space implementation or API documentation.
+
+### 3. Fix Connection Issues If Necessary
+
+If you discover that my website is not correctly connected:
+
+- Fix only the code responsible for the Hugging Face connection.
+- Preserve my existing AI Image Editor interface.
+- Preserve image uploading and text prompt functionality.
+- Preserve the before-and-after comparison.
+- Keep all existing website features untouched.
+
+### 4. Security
+
+- Do not expose Hugging Face access tokens in frontend JavaScript or HTML.
+- Check whether authentication is required.
+- If a token is needed, use my existing secure backend configuration or environment variables.
+- Never hardcode secrets into publicly accessible files.
+
+### 5. Strict Rules
+
+**DO NOT REBUILD MY WEBSITE.**
+
+- Do not redesign `index.html`.
+- Do not remove or modify unrelated features.
+- Do not change Firebase authentication, database, or storage functionality.
+- Do not modify other API integrations.
+- Do not unnecessarily reorganize my scripts or CSS.
+- Make the smallest changes necessary.
+
+### 6. Final Verification Report
+
+When finished, tell me:
+
+1. Is my AI Image Editor connected to the correct Hugging Face Space?
+2. Is the API endpoint correct?
+3. Are images and text prompts being transmitted correctly?
+4. Are generated images being received correctly?
+5. Did you discover any connection or authentication problems?
+6. What files did you modify?
+7. Did you successfully test the complete image-editing workflow?
+
+**IMPORTANT: Do not claim the connection works unless you have actually verified it. If you cannot test something, clearly explain what remains unverified.**)
+
+20. So much debugging
