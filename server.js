@@ -8,16 +8,27 @@ const app = express();
 const projectDirectory = path.dirname(fileURLToPath(import.meta.url));
 const port = readInteger(process.env.PORT, 3000, 1, 65535);
 const baseURL = (process.env.UNSLOTH_BASE_URL || "http://127.0.0.1:8888/v1").trim();
-const apiKey = (process.env.UNSLOTH_API_KEY || "sk-unsloth-d5e8cf062839c023abbea4d807b9e046").trim();
+const apiKey = (process.env.UNSLOTH_API_KEY || "").trim();
 const model = (process.env.UNSLOTH_MODEL || "").trim();
 const timeoutMs = readInteger(process.env.UNSLOTH_REQUEST_TIMEOUT_MS, 120000, 1000, 600000);
 const maxImageBytes = readInteger(process.env.UNSLOTH_MAX_IMAGE_BYTES, 5 * 1024 * 1024, 1, 25 * 1024 * 1024);
+const temperature = readNumber(process.env.UNSLOTH_TEMPERATURE, 0.6, 0, 2);
+const topP = readNumber(process.env.UNSLOTH_TOP_P, 0.95, 0, 1);
+const presencePenalty = readNumber(process.env.UNSLOTH_PRESENCE_PENALTY, 1.5, -2, 2);
+const topK = readInteger(process.env.UNSLOTH_TOP_K, 20, 0, 1000);
+const minP = readNumber(process.env.UNSLOTH_MIN_P, 0, 0, 1);
+const repetitionPenalty = readNumber(process.env.UNSLOTH_REPETITION_PENALTY, 1, 0, 10);
 const visionSupported = process.env.UNSLOTH_MODEL_SUPPORTS_VISION?.trim().toLowerCase() === "true";
 const openai = apiKey ? new OpenAI({ baseURL, apiKey, timeout: timeoutMs, maxRetries: 0 }) : null;
 
 function readInteger(value, fallback, minimum, maximum) {
     const parsed = Number.parseInt(value, 10);
     return Number.isInteger(parsed) && parsed >= minimum && parsed <= maximum ? parsed : fallback;
+}
+
+function readNumber(value, fallback, minimum, maximum) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed >= minimum && parsed <= maximum ? parsed : fallback;
 }
 
 function getMissingConfiguration() {
@@ -74,7 +85,7 @@ function apiErrorMessage(error) {
         return `Unsloth could not find model "${model}". Check UNSLOTH_MODEL and the server's loaded models.`;
     }
     if (error?.status === 400) {
-        return `Unsloth rejected the image request. Confirm that "${model}" supports vision and accepts OpenAI-compatible image_url data URLs. Details: ${error.message}`;
+        return `Unsloth rejected the image request. Confirm that "${model}" supports vision and accepts the configured sampling parameters. Details: ${error.message}`;
     }
     if (error?.name === "APIConnectionTimeoutError" || error?.code === "ETIMEDOUT") {
         return "The Unsloth request timed out. Try a smaller image or increase UNSLOTH_REQUEST_TIMEOUT_MS.";
@@ -140,7 +151,13 @@ app.post("/api/analyze-image", async (request, response) => {
                     { type: "text", text: prompt },
                     { type: "image_url", image_url: { url: image.dataUrl } }
                 ]
-            }]
+            }],
+            temperature,
+            top_p: topP,
+            presence_penalty: presencePenalty,
+            top_k: topK,
+            min_p: minP,
+            repetition_penalty: repetitionPenalty
         });
 
         const content = completion.choices?.[0]?.message?.content;

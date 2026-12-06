@@ -1138,3 +1138,349 @@ After implementing the changes:
 5. Explain which files you modified.
 
 **IMPORTANT:** This is a layout rearrangement, not a redesign. Keep everything else exactly as it is and only change the positioning/order of these two sections.)
+
+(Prompt: 17
+# Complete Firebase Integration Audit, Repair & Verification
+
+I want you to perform a complete audit of my website's Firebase integration. Your goal is to verify that every Firebase service, configuration key, API connection, database reference, authentication system, and deployment configuration is correctly configured and synchronized with my actual Firebase project in Firebase Console.
+
+I want my local website and deployed website to communicate with the same Firebase project and correctly share user accounts, posts, images, and other stored information.
+
+**IMPORTANT: Do not immediately rewrite or replace my Firebase code. First inspect the entire project, understand how everything currently works, identify problems, and then make necessary corrections.**
+
+## 1. Audit All Firebase Configuration Keys
+
+Inspect every file containing Firebase configuration, including:
+
+- `firebase.js`
+- `firebaseConfig.js`
+- `.env`
+- `.env.local`
+- `.env.production`
+- Any other configuration or initialization files.
+
+Verify that all required Firebase configuration values are present and correctly referenced:
+
+- `apiKey`
+- `authDomain`
+- `projectId`
+- `storageBucket`
+- `messagingSenderId`
+- `appId`
+- `measurementId` (if applicable)
+
+Check that:
+
+1. All configuration values belong to the same Firebase project.
+2. There are no outdated or incorrect project IDs.
+3. Environment variables are correctly loaded.
+4. There are no hardcoded placeholder values.
+5. Firebase is initialized only once.
+6. All pages import and use the correct Firebase instance.
+7. There are no conflicting Firebase configurations.
+8. No page accidentally connects to a different Firebase project.
+9. Environment variables are correctly configured for both development and production.
+
+Do not expose API keys, private credentials, or other secrets in your final report.
+
+## 2. Verify Firebase Console Compatibility
+
+Inspect my existing Firebase implementation and compare its requirements against the Firebase project configuration.
+
+Check the following services:
+
+### Firebase Authentication
+
+- Verify Firebase Auth is initialized correctly.
+- Check whether my login and registration systems communicate with Firebase Authentication.
+- Verify authentication persistence.
+- Check whether user sessions are maintained when navigating between pages.
+- Verify that user accounts are created in the correct Firebase project.
+- Check whether authentication state is properly monitored.
+- Verify that logging out correctly terminates the session.
+- Check whether password reset functionality works if implemented.
+
+### Cloud Firestore
+
+- Verify the correct Firestore database is initialized.
+- Check that collection names and document structures match the code.
+- Verify that user data is saved and retrieved correctly.
+- Check whether posts, profiles, and other collections use the correct document references.
+- Verify that new users receive the necessary initial documents.
+- Check that creating, updating, reading, and deleting documents works correctly.
+- Verify that creating a new post does not overwrite existing posts.
+- Check whether queries use the correct collection paths and document IDs.
+- Verify that data updates are reflected on the website.
+
+### Firebase Storage
+
+- Verify that Storage is initialized using the correct bucket.
+- Check whether image uploads work.
+- Verify that uploaded images are stored in the correct locations.
+- Check whether download URLs are generated and saved correctly.
+- Verify that image references in Firestore point to valid Storage files.
+- Check whether uploaded images can be retrieved and displayed.
+- Verify that users cannot overwrite or delete files they do not own unless explicitly intended.
+
+**Important:** Do not introduce additional Firebase services unless my existing website genuinely requires them.
+
+## 3. Verify Firebase Rules and Permissions
+
+Inspect my Firestore Security Rules and Firebase Storage Security Rules.
+
+Identify whether:
+
+- Authenticated users can perform the operations required by my website.
+- Users can only modify their own private information.
+- Users can upload images where permitted.
+- Users can access public posts where intended.
+- Users cannot modify or delete another user's protected data.
+- My current code is compatible with the security rules.
+- Rules are not unintentionally blocking legitimate operations.
+- There are no unrestricted permissions that expose private user information.
+
+Do not weaken security rules or introduce unrestricted public access just to make something work.
+
+If Firebase Console changes are required, provide the exact rules or settings I need to update.
+
+## 4. Verify Local Website and Live Website Synchronization
+
+One of my main concerns is that my local website may not be correctly connected to the same Firebase project as my live website.
+
+Investigate:
+
+- Whether the local website and deployed website use the same Firebase project.
+- Whether both environments load the correct configuration.
+- Whether environment variables differ between local and production.
+- Whether the deployed website is using outdated Firebase configuration.
+- Whether Firebase Authentication authorized domains include the necessary domains.
+- Whether localhost and my production domain are correctly configured.
+- Whether changes made locally are reflected in the deployed website after deployment.
+- Whether Firestore data created locally appears in Firebase Console.
+- Whether Storage uploads appear in the correct Firebase Storage bucket.
+- Whether accounts created locally are visible in Firebase Authentication.
+- Whether changes made through the live website are reflected in Firebase Console.
+
+Check my hosting and deployment configuration as well.
+
+Do not assume that deploying my website automatically synchronizes its Firebase configuration.
+
+If my local and production environments are intentionally configured differently, explain why and verify that both configurations point to the intended Firebase project.
+
+## 5. Test the Entire Firebase Workflow
+
+Trace the existing implementation and run any safe tests that can be performed in the development environment.
+
+Verify these workflows:
+
+1. A new user registers.
+2. Firebase Authentication creates the account.
+3. The user's profile document is created in Firestore.
+4. The user's initial posts document or collection structure is created as intended.
+5. The user can log in.
+6. The user can retrieve their existing account information.
+7. The user can upload an image.
+8. The image is saved in Firebase Storage.
+9. The image's download URL is saved in the appropriate Firestore document.
+10. The image appears correctly on the website.
+11. Creating another post adds a new post without overwriting existing posts.
+12. Refreshing the website does not cause data to disappear.
+13. Logging out and logging back in maintains access to previously saved data.
+14. The correct user information is displayed after authentication.
+15. Existing posts and images remain accessible after refreshing the website.
+
+If any workflow cannot be tested automatically, explain exactly how I can test it manually.
+
+Do not create unnecessary test accounts, overwrite production data, delete existing records, or perform destructive operations.
+
+Prefer testing with a development environment or clearly isolated test data.
+
+## 6. Check for Code Problems
+
+Search the entire project for:
+
+- Incorrect Firebase imports.
+- Duplicate Firebase initialization.
+- Missing environment variables.
+- Incorrect collection references.
+- Incorrect document IDs.
+- Incorrect Storage paths.
+- Missing asynchronous error handling.
+- Missing `await` statements.
+- Incorrect authentication state handling.
+- Permission errors.
+- Outdated Firebase SDK usage.
+- Functions that reference the wrong Firebase instance.
+- Local and production configuration conflicts.
+- Incorrect Firebase service imports.
+- Unhandled Firebase errors.
+- Incorrect document creation logic.
+- Database operations that accidentally overwrite existing information.
+
+Also check whether multiple scripts are independently initializing Firebase instead of sharing a centralized configuration.
+
+If necessary, organize Firebase into a centralized configuration file that can be imported by every page.
+
+Preserve my current website structure and existing functionality.
+
+## 6.5 Firebase Service Availability, Pricing & Free-Tier Restrictions
+
+**This section is extremely important. I do not want unnecessary paid services or unexpected Firebase charges.**
+
+Before recommending, enabling, implementing, or adding any Firebase service or feature, verify whether it is available under my current Firebase plan and whether it requires payment.
+
+My priority is to keep the website functional while avoiding unnecessary costs.
+
+Follow these rules:
+
+1. Do not recommend paid Firebase services or features.
+2. If a service is missing and requires a paid plan, do not suggest adding it.
+3. Do not upgrade my Firebase plan or recommend upgrading to Blaze.
+4. Do not introduce paid third-party services, APIs, or external dependencies as replacements.
+5. Prefer Firebase features available under the free Spark plan.
+6. If an existing feature requires a paid service, identify it and explain the limitation before making changes.
+7. If a feature is unavailable on my current plan, leave it out rather than implementing something that could generate unexpected charges.
+8. Do not enable billing, paid APIs, or paid integrations.
+9. Do not recommend optional Firebase services simply because they might improve the website.
+10. Do not replace an existing working Firebase feature with a paid alternative.
+
+### Required Service Evaluation
+
+For every Firebase service currently used or potentially needed, classify it as:
+
+- FREE: Available without requiring a paid plan, subject to applicable quotas.
+- PAID: Requires a paid plan or introduces billing requirements.
+- CONDITIONAL: Free under certain conditions, quotas, or configurations.
+- NOT NEEDED: My existing website does not require this service.
+
+Only recommend FREE services or features that are genuinely necessary.
+
+For CONDITIONAL services, explain the limitations and potential costs before recommending them.
+
+Do not assume a service is free simply because Firebase offers a free tier. Verify its current pricing and plan requirements.
+
+If a feature cannot be accomplished without payment, explain the limitation and do not implement it.
+
+**My priority is to maintain my existing Authentication, Firestore, Storage, and website functionality without introducing paid services or unexpected expenses.**
+
+## 7. Make Necessary Fixes
+
+After completing the audit:
+
+1. List every problem you discovered.
+2. Explain why each problem occurs.
+3. Identify which files need modification.
+4. Fix confirmed problems directly in my code.
+5. Preserve all existing website features and functionality.
+6. Avoid unnecessary rewrites.
+7. Keep Firebase configuration centralized and organized.
+8. Make sure all pages use the same Firebase initialization system.
+9. Add appropriate error handling and useful debugging messages.
+10. Ensure the solution works in both local development and production.
+11. Ensure all existing user data and posts remain intact.
+12. Do not introduce paid services or dependencies.
+13. Do not change my Firebase plan or enable billing.
+14. Do not modify unrelated parts of the website.
+
+**Do not remove existing functionality or replace working systems without a clear reason.**
+
+If you encounter a problem that requires a manual Firebase Console change, do not guess or silently make an unsafe workaround. Explain exactly what I need to change.
+
+## 8. Final Verification Report
+
+When finished, provide a detailed report containing:
+
+### A. Firebase Configuration
+
+- Whether all Firebase keys are present.
+- Whether the correct Firebase project is being used.
+- Whether local and production configurations match.
+- Whether Firebase is initialized correctly.
+- Whether all website pages use the correct Firebase instance.
+
+### B. Firebase Services
+
+Provide the status of:
+
+- Authentication
+- Cloud Firestore
+- Firebase Storage
+- Firestore Security Rules
+- Storage Security Rules
+- Hosting and deployment configuration
+
+### C. Pricing and Service Availability
+
+For every Firebase service used or recommended, provide:
+
+- Service name.
+- Whether it is FREE, PAID, CONDITIONAL, or NOT NEEDED.
+- Whether it requires a billing upgrade.
+- Whether it introduces potential costs.
+- Whether it is currently being used by my website.
+
+Do not recommend paid services.
+
+### D. Problems Found
+
+List every issue discovered, its cause, and how it was resolved.
+
+### E. Files Modified
+
+List every file you changed and explain what you changed.
+
+### F. Firebase Console Changes Required
+
+Give me exact step-by-step instructions for any settings I must manually change inside Firebase Console.
+
+Include the relevant Firebase Console sections, such as:
+
+- Project settings
+- Authentication
+- Authorized domains
+- Firestore Database
+- Firestore Rules
+- Storage
+- Storage Rules
+
+Only include sections that actually require attention.
+
+### G. Final Testing Results
+
+Use these statuses:
+
+- PASS: Successfully verified.
+- FAIL: Confirmed problem.
+- NEEDS MANUAL VERIFICATION: Cannot be verified from the local code alone.
+- NOT APPLICABLE: The feature or service is not used.
+
+Include the results of the registration, login, database, image upload, post creation, and data retrieval tests.
+
+## 9. Final Goal
+
+My ultimate goal is to have my local website and deployed website reliably connected to the same Firebase project.
+
+I want:
+
+- Authentication to work correctly.
+- Firestore to save and retrieve data correctly.
+- Storage to upload and retrieve images correctly.
+- New users to receive their required initial documents.
+- New posts to be added without overwriting existing posts.
+- Images to appear correctly on my website.
+- Local and production environments to communicate with the intended Firebase project.
+- Firebase Console to accurately reflect the data created through my website.
+- Security rules to protect user information.
+- No unnecessary paid services or unexpected billing.
+
+**Final instructions:**
+
+Be thorough. Do not simply tell me that everything looks correct because the code contains Firebase configuration keys.
+
+Actually trace the Firebase connections, inspect the implementation, run safe tests, and verify what can be verified.
+
+Clearly distinguish between confirmed functionality, problems fixed, and settings that require my manual attention in Firebase Console.
+
+Prioritize correctness, security, data integrity, free-tier compatibility, and preserving my existing website features over unnecessary code changes.)
+
+17. Firebase is not connected for some reason.
